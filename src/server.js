@@ -26,7 +26,12 @@ function enforceSameOrigin(req) {
   const origin = req.headers.origin;
   if (!origin) return;
   try {
-    if (new URL(origin).host !== req.headers.host) fail(403, "Origem inválida.");
+    const originHost = new URL(origin).host.toLowerCase();
+    const requestHosts = [req.headers.host, req.headers["x-forwarded-host"]]
+      .flatMap(value => String(value || "").split(","))
+      .map(value => value.trim().toLowerCase())
+      .filter(Boolean);
+    if (!requestHosts.includes(originHost)) fail(403, "Origem inválida.");
   } catch {
     fail(403, "Origem inválida.");
   }
@@ -622,7 +627,12 @@ function csrf(req, session) {
   const origin = req.headers.origin;
   if (origin) {
     try {
-      if (new URL(origin).host !== req.headers.host) fail(403, "Origem inválida.");
+      const originHost = new URL(origin).host.toLowerCase();
+      const requestHosts = [req.headers.host, req.headers["x-forwarded-host"]]
+        .flatMap(value => String(value || "").split(","))
+        .map(value => value.trim().toLowerCase())
+        .filter(Boolean);
+      if (!requestHosts.includes(originHost)) fail(403, "Origem inválida.");
     } catch {
       fail(403, "Origem inválida.");
     }
