@@ -50,9 +50,13 @@ Os testes automatizados nesta etapa validam contratos de estrutura, schema e pre
 
 ## Migração React em andamento
 
-O ponto de entrada HTML agora é `frontend/index.html`, que monta React. `frontend/src/app/App.jsx` cria a estrutura Liquid Glass e mantém temporariamente a interface existente através de uma ponte de compatibilidade para `public/app.js`. Essa ponte é transitória: os módulos e telas serão migrados progressivamente para componentes React, e o JavaScript legado será removido somente após validação funcional equivalente.
+O ponto de entrada HTML é `frontend/index.html`, que monta a aplicação React por `frontend/src/main.jsx`. A autenticação de entrada (verificação de sessão, login e estados de carregamento/erro) já é controlada por React no módulo `frontend/src/modules/auth/AuthPage.jsx` e em `frontend/src/app/App.jsx`.
 
-As folhas `public/styles.css` e `public/glass.css`, os assets, os efeitos visuais e os nomes de classes existentes foram mantidos.
+O `public/app.js` permanece temporariamente como adaptador do espaço autenticado. O React inicializa esse runtime somente depois de confirmar uma sessão válida e entrega a sessão por `window.SalaONLegacy`. A expiração e o encerramento da sessão retornam ao estado de autenticação React por eventos de aplicação. A tela de troca obrigatória de senha ainda é mantida no adaptador legado nesta fase.
+
+A próxima etapa é migrar o shell autenticado e os módulos de negócio (dashboard, agenda, financeiro, clientes, equipe, serviços, relatórios, configurações e copiloto) para componentes React independentes. O legado só deve ser removido após equivalência funcional e validação de cada fluxo.
+
+O cenário Liquid Glass, o host do modal e a região de notificações foram separados em componentes React (`components/visual`, `components/overlay` e `components/feedback`). As folhas `public/styles.css` e `public/glass.css`, os assets, os efeitos visuais e os nomes de classes existentes foram mantidos.
 
 ## Estrutura principal
 
