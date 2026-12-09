@@ -40,12 +40,15 @@ test('o frontend tem entrada React e mantém o CSS Liquid Glass original', async
   const root = path.resolve(__dirname, '..');
   const app = await fs.readFile(path.join(root, 'frontend/src/app/App.jsx'), 'utf8');
   const main = await fs.readFile(path.join(root, 'frontend/src/main.jsx'), 'utf8');
+  const scene = await fs.readFile(path.join(root, 'frontend/src/components/visual/GlassScene.jsx'), 'utf8');
   const css = await fs.readFile(path.join(root, 'public/styles.css'), 'utf8');
   const glass = await fs.readFile(path.join(root, 'public/glass.css'), 'utf8');
   assert.match(main, /createRoot/);
-  assert.match(app, /LegacyFrontendBridge/);
+  assert.doesNotMatch(main, /StrictMode/);
+  assert.match(app, /AuthPage/);
+  assert.match(app, /LegacyWorkspace/);
   assert.match(app, /id=\"app\"/);
-  assert.match(app, /glass-scene/);
+  assert.match(scene, /glass-scene/);
   assert.ok(css.length > 100000);
   assert.ok(glass.length > 50000);
 });
@@ -72,4 +75,49 @@ test('SQLite e migrations incrementais foram removidos do projeto', async () => 
   assert.match(db, /DATABASE_URL é obrigatório/);
   assert.ok(!pkg.dependencies?.sqlite3);
   assert.ok(!pkg.scripts['migrate:sqlite-to-postgres']);
+});
+
+test('a autenticação inicial é renderizada por React e o legado só inicia após sessão válida', async () => {
+  const root = path.resolve(__dirname, '..');
+  const app = await fs.readFile(path.join(root, 'frontend/src/app/App.jsx'), 'utf8');
+  const auth = await fs.readFile(path.join(root, 'frontend/src/modules/auth/AuthPage.jsx'), 'utf8');
+  const legacy = await fs.readFile(path.join(root, 'public/app.js'), 'utf8');
+  assert.match(auth, /fetch\('\/api\/auth\/login'/);
+  assert.match(app, /fetch\('\/api\/auth\/me'/);
+  assert.match(app, /<AuthPage onAuthenticated=\{setSession\}/);
+  assert.match(legacy, /window\.SalaONLegacy=\{start\(session\)/);
+  assert.match(legacy, /salaon:session-expired/);
+  assert.match(legacy, /salaon:logout/);
+  assert.doesNotMatch(legacy, /\(async\(\)=>\{try\{const session=await api\('\/api\/auth\/me'/);
+});
+
+
+test('o runtime legado separa o núcleo compartilhado da composição da aplicação', async () => {
+  const root = path.resolve(__dirname, '..');
+  const core = await fs.readFile(path.join(root, 'public/legacy/core.js'), 'utf8');
+  const legacy = await fs.readFile(path.join(root, 'public/app.js'), 'utf8');
+  const app = await fs.readFile(path.join(root, 'frontend/src/app/App.jsx'), 'utf8');
+  assert.match(core, /window\.SalaONLegacyCore/);
+  assert.match(core, /const api=async/);
+  assert.doesNotMatch(legacy, /const state=/);
+  assert.match(legacy, /window\.SalaONLegacyCore/);
+  assert.ok(app.indexOf("loadScript('/legacy/core.js'") < app.indexOf("loadScript('/app.js'"));
+});
+
+test('serviços de domínio do backend são injetados no dispatcher HTTP', async () => {
+  const root = path.resolve(__dirname, '..');
+  const server = await fs.readFile(path.join(root, 'src/server.js'), 'utf8');
+  const dashboard = await fs.readFile(path.join(root, 'src/services/dashboard.js'), 'utf8');
+  const reports = await fs.readFile(path.join(root, 'src/services/reports.js'), 'utf8');
+  const notifications = await fs.readFile(path.join(root, 'src/services/notifications.js'), 'utf8');
+  const copilot = await fs.readFile(path.join(root, 'src/services/copilot.js'), 'utf8');
+  assert.match(server, /createDashboardService/);
+  assert.match(server, /createReportsService/);
+  assert.match(server, /createNotificationsService/);
+  assert.match(server, /createCopilotService/);
+  assert.match(dashboard, /return \{ financialSummary, dashboard \}/);
+  assert.match(reports, /return \{ report \}/);
+  assert.match(notifications, /return \{ notifications \}/);
+  assert.match(copilot, /return \{ copilot, copilotHistory \}/);
+  assert.doesNotMatch(server, /async function (financialSummary|dashboard|report|notifications|insights|copilotHistory)\s*\(/);
 });

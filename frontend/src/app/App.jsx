@@ -1,57 +1,95 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { AuthPage } from '../modules/auth/AuthPage.jsx';
+import { GlassScene } from '../components/visual/GlassScene.jsx';
+import { ModalHost } from '../components/overlay/ModalHost.jsx';
+import { ToastRegion } from '../components/feedback/ToastRegion.jsx';
+import { LegacyWorkspace } from './LegacyWorkspace.jsx';
 
-function LegacyFrontendBridge() {
+function loadScript(src, marker) {
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector(`script[${marker}]`);
+    if (existing) {
+      if (existing.dataset.loaded === 'true') return resolve();
+      existing.addEventListener('load', resolve, { once: true });
+      existing.addEventListener('error', reject, { once: true });
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = src;
+    script.async = false;
+    script.setAttribute(marker, 'true');
+    script.addEventListener('load', () => {
+      script.dataset.loaded = 'true';
+      resolve();
+    }, { once: true });
+    script.addEventListener('error', reject, { once: true });
+    document.body.appendChild(script);
+  });
+}
+
+export function App() {
+  const [runtimeReady, setRuntimeReady] = useState(false);
+  const [session, setSession] = useState(null);
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [runtimeError, setRuntimeError] = useState('');
+
   useEffect(() => {
-    if (!document.querySelector('script[data-legacy-frontend]')) {
-      const legacyScript = document.createElement('script');
-      legacyScript.src = '/app.js';
-      legacyScript.async = false;
-      legacyScript.dataset.legacyFrontend = 'true';
-      document.body.appendChild(legacyScript);
+    let active = true;
+    async function initialize() {
+      try {
+        await loadScript('/legacy/core.js', 'data-legacy-core');
+        await loadScript('/app.js', 'data-legacy-frontend');
+        await loadScript('/glass-fx.js', 'data-glass-effects');
+        if (!active) return;
+        setRuntimeReady(true);
+        const response = await fetch('/api/auth/me', { credentials: 'same-origin' });
+        if (response.ok) {
+          const data = await response.json();
+          if (active) setSession(data);
+        }
+      } catch (error) {
+        if (active) setRuntimeError(error.message || 'Não foi possível inicializar a aplicação.');
+      } finally {
+        if (active) setCheckingSession(false);
+      }
     }
+    initialize();
+    return () => { active = false; };
+  }, []);
 
-    if (!document.querySelector('script[data-glass-effects]')) {
-      const glassEffects = document.createElement('script');
-      glassEffects.src = '/glass-fx.js';
-      glassEffects.async = false;
-      glassEffects.dataset.glassEffects = 'true';
-      document.body.appendChild(glassEffects);
-    }
+  useEffect(() => {
+    const clearLegacyWorkspace = () => {
+      document.getElementById('app')?.replaceChildren();
+      setSession(null);
+    };
+    const handleLogout = clearLegacyWorkspace;
+    const handleExpired = clearLegacyWorkspace;
+    window.addEventListener('salaon:logout', handleLogout);
+    window.addEventListener('salaon:session-expired', handleExpired);
+    return () => {
+      window.removeEventListener('salaon:logout', handleLogout);
+      window.removeEventListener('salaon:session-expired', handleExpired);
+    };
   }, []);
 
   return (
     <>
-      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
-        <defs>
-          <filter id="salaon-lens" x="-4%" y="-4%" width="108%" height="108%" colorInterpolationFilters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency="0.006 0.01" numOctaves="2" seed="11" result="noise" />
-            <feGaussianBlur in="noise" stdDeviation="3" result="map" />
-            <feDisplacementMap in="SourceGraphic" in2="map" scale="22" xChannelSelector="R" yChannelSelector="G" result="dr" />
-            <feColorMatrix in="dr" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
-            <feDisplacementMap in="SourceGraphic" in2="map" scale="17" xChannelSelector="R" yChannelSelector="G" result="dg" />
-            <feColorMatrix in="dg" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g" />
-            <feDisplacementMap in="SourceGraphic" in2="map" scale="12" xChannelSelector="R" yChannelSelector="G" result="db" />
-            <feColorMatrix in="db" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b" />
-            <feBlend in="r" in2="g" mode="screen" result="rg" />
-            <feBlend in="rg" in2="b" mode="screen" />
-          </filter>
-        </defs>
-      </svg>
-      <div className="glass-scene" aria-hidden="true">
-        <i className="orb orb-1" /><i className="orb orb-2" /><i className="orb orb-3" /><i className="orb orb-4" /><i className="orb orb-5" />
-        <i className="lens lens-1" /><i className="lens lens-2" /><i className="lens lens-3" /><i className="cursor-light" />
-      </div>
-      <div className="ambient ambient-one" aria-hidden="true" />
-      <div className="ambient ambient-two" aria-hidden="true" />
-      <div id="toast-region" className="toast-region" aria-live="polite" />
-      <main id="app" className="app-root" />
-      <dialog id="modal" className="modal glass-card" aria-labelledby="modal-title">
-        <div id="modal-content" />
-      </dialog>
+      <GlassScene />
+      <ToastRegion />
+      <main id="app" className="app-root">
+        {checkingSession ? (
+          <section className="login-shell glass-card" aria-live="polite">
+            <div className="login-panel"><p className="eyebrow">SalaON</p><h2>Preparando seu espaço…</h2></div>
+          </section>
+        ) : runtimeError ? (
+          <section className="login-shell glass-card"><div className="login-panel"><h2>Não foi possível iniciar</h2><p className="error-text">{runtimeError}</p></div></section>
+        ) : session && runtimeReady ? (
+          <LegacyWorkspace session={session} />
+        ) : (
+          <AuthPage onAuthenticated={setSession} />
+        )}
+      </main>
+      <ModalHost />
     </>
   );
-}
-
-export function App() {
-  return <LegacyFrontendBridge />;
 }

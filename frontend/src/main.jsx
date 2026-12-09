@@ -4,9 +4,7 @@ import { AppProviders } from './app/providers.jsx';
 import { AppRouter } from './app/router.jsx';
 
 createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <AppProviders>
-      <AppRouter />
-    </AppProviders>
-  </React.StrictMode>,
+  <AppProviders>
+    <AppRouter />
+  </AppProviders>,
 );

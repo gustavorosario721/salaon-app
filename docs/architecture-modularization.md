@@ -1,0 +1,59 @@
+# Auditoria e plano de modularização do SalaON
+
+## Objetivo
+
+Reduzir acoplamento e concentração de responsabilidades sem alterar regras de negócio, contratos HTTP, permissões, dados ou identidade visual Liquid Glass v2. A migração é incremental: cada domínio deve ter fronteira explícita, dependências injetadas e validação antes de remover o legado.
+
+## Diagnóstico inicial
+
+| Área | Evidência | Risco |
+|---|---|---|
+| Runtime autenticado do frontend | `public/app.js`: aproximadamente 138 KB antes da extração inicial, 62 funções nomeadas e estado global compartilhado. | Mudanças em uma tela podem afetar navegação, formulários, modais e outras telas. |
+| Dispatcher/backend | `src/server.js`: aproximadamente 110 KB antes das extrações, com validação, regras, SQL, integração Mercado Pago, autenticação, relatórios e despacho de rotas. | Alto acoplamento entre HTTP, domínio e persistência; revisão e testes por responsabilidade ficam difíceis. |
+| CSS de produto | `public/styles.css`: aproximadamente 169 KB; `public/glass.css`: aproximadamente 85 KB. | Sobrescritas acumuladas, seletores globais e ordem de cascata tornam mudanças visuais arriscadas. |
+| Ações do frontend | `bindPageActions()` concentra muitos fluxos de agenda, financeiro, clientes, equipe, serviços, reservas, pagamentos e configurações. | Um único handler central mistura navegação, regra de interface, validação, API e feedback. |
+| Fronteira React/legado | React já controla autenticação e composição inicial, mas `LegacyWorkspace` ainda inicia o runtime autenticado inteiro. | A aplicação autenticada ainda não é composta por módulos React independentes. |
+| Testes | Os testes existentes cobrem estrutura, schema e algumas invariantes; ainda faltam testes comportamentais por domínio e integração PostgreSQL isolada. | Regressões de fluxo podem escapar de testes estruturais. |
+
+## Implementado nesta etapa
+
+### Frontend
+
+- Extraído o núcleo compartilhado do runtime para `public/legacy/core.js`.
+- O núcleo encapsula estado compartilhado, formatação, datas, tema, identidade de marca e cliente HTTP.
+- `public/app.js` consome o objeto `window.SalaONLegacyCore`, em vez de declarar novamente esse conjunto de utilitários.
+- `App.jsx` carrega o núcleo antes do adaptador legado, preservando a ordem de inicialização.
+- O runtime autenticado continua legado nesta etapa; nenhuma tela de negócio foi removida ou reescrita.
+
+### Backend
+
+- Extraído `dashboard` e `financialSummary` para `src/services/dashboard.js`.
+- Extraído `report` para `src/services/reports.js`.
+- Extraído `notifications` para `src/services/notifications.js`.
+- Extraídos análise local, sanitização de pergunta, integração opcional com provedor de IA e histórico do copiloto para `src/services/copilot.js`.
+- Os serviços recebem dependências explícitas por factories, evitando importar o dispatcher HTTP e reduzindo dependências implícitas.
+- As rotas e contratos HTTP continuam no servidor atual; autorização e acesso ao banco permanecem no backend.
+
+## Próximas etapas recomendadas
+
+1. **Frontend — shell e navegação React:** mover cabeçalho, navegação por perfil, menu móvel, tema e ações globais para componentes React. Manter o conteúdo de cada tela legado atrás de adaptadores temporários.
+2. **Frontend — separar o handler de ações:** dividir `bindPageActions()` por domínio (agenda/reservas, financeiro, clientes, equipe/serviços, configurações e copiloto), usando um contexto explícito de serviços e estado.
+3. **Frontend — migrar telas em ordem de dependência:** dashboard, clientes/serviços, equipe, agenda/reservas, financeiro/relatórios, configurações e copiloto. Cada tela deve controlar seu próprio estado React e consumir serviços de API, sem manipulação imperativa do DOM.
+4. **Backend — dividir o dispatcher:** mover grupos de endpoints para controladores por domínio e regras para serviços. O dispatcher deve ficar responsável apenas por middleware, autenticação da requisição, roteamento e tratamento uniforme de erros.
+5. **Backend — separar persistência:** introduzir repositórios por domínio somente quando isso reduzir SQL duplicado ou acoplamento; não criar abstrações genéricas sem benefício claro.
+6. **CSS — modularização por domínio e camadas:** inventariar seletores e dependências, estabelecer tokens/base/componentes/domínios e mover regras preservando a ordem efetiva da cascata. Não usar `@layer` nem reordenar blocos sem testes visuais porque isso pode alterar precedência existente.
+7. **Validação:** testes unitários de regras, testes HTTP com PostgreSQL de teste isolado, testes de autorização por perfil, smoke tests e comparação visual responsiva/tema claro/escuro.
+
+## Regras de segurança da refatoração
+
+- PostgreSQL no Supabase é o único banco; não reintroduzir SQLite.
+- Preservar autenticação própria por e-mail/senha e as permissões por papel e salão.
+- Não alterar contratos de API sem necessidade comprovada.
+- Não mover segredos ou regras de autorização para o frontend.
+- Não alterar schema, dados, credenciais, variáveis de ambiente, infraestrutura ou deploy de produção nesta etapa.
+- Não apagar o legado até que cada fluxo tenha equivalência funcional e validação.
+- Não fazer merge em `main` antes de build, testes e revisão da PR.
+
+## Limitações de validação desta etapa
+
+As alterações foram gravadas na branch de trabalho. O ambiente desta execução não executou `npm test` nem `npm run build`; portanto, não há afirmação de que os testes ou build passaram. O status de deploy da Vercel deve ser verificado separadamente e não substitui testes funcionais.
