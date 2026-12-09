@@ -48,6 +48,10 @@ npm run build
 
 Os testes automatizados nesta etapa validam contratos de estrutura, schema e preservação das folhas de estilo. Os testes de integração que dependiam de SQLite local foram removidos; testes de integração reais com PostgreSQL devem ser reintroduzidos usando um banco de teste isolado.
 
+## Modularização arquitetural
+
+A auditoria e o plano incremental dos grandes módulos estão documentados em [docs/architecture-modularization.md](docs/architecture-modularization.md). Nesta etapa, o núcleo compartilhado do runtime legado foi separado em `public/legacy/core.js`, e dashboard, relatórios, notificações e copiloto foram extraídos para serviços independentes em `src/services/`. O restante do runtime autenticado e do dispatcher HTTP continua em migração; não considere a modularização concluída.
+
 ## Migração React em andamento
 
 O ponto de entrada HTML é `frontend/index.html`, que monta a aplicação React por `frontend/src/main.jsx`. A autenticação de entrada (verificação de sessão, login e estados de carregamento/erro) já é controlada por React no módulo `frontend/src/modules/auth/AuthPage.jsx` e em `frontend/src/app/App.jsx`.
