@@ -44,7 +44,8 @@ test('o frontend tem entrada React e mantém o CSS Liquid Glass original', async
   const glass = await fs.readFile(path.join(root, 'public/glass.css'), 'utf8');
   assert.match(main, /createRoot/);
   assert.doesNotMatch(main, /StrictMode/);
-  assert.match(app, /LegacyFrontendBridge/);
+  assert.match(app, /AuthPage/);
+  assert.match(app, /LegacyWorkspace/);
   assert.match(app, /id=\"app\"/);
   assert.match(app, /glass-scene/);
   assert.ok(css.length > 100000);
