@@ -1,0 +1,75 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+
+test('Bricolage Grotesque é a tipografia principal do produto', async () => {
+  const root = path.resolve(__dirname, '..');
+  const css = await fs.readFile(path.join(root, 'public/styles.css'), 'utf8');
+  const glass = await fs.readFile(path.join(root, 'public/glass.css'), 'utf8');
+  const html = await fs.readFile(path.join(root, 'frontend/index.html'), 'utf8');
+  assert.match(html, /fonts\.googleapis\.com\/css2\?family=Bricolage\+Grotesque/);
+  assert.match(html, /src=\"\/src\/main\.jsx\"/);
+  const app = await fs.readFile(path.join(root, 'public/app.js'), 'utf8');
+  assert.match(app, /brand-name brand-wordmark-text/);
+  assert.doesNotMatch(app, /brand-wordmark-frame mobile-wordmark/);
+  assert.match(css, /--font-ui:\s*"Bricolage Grotesque"/);
+  assert.match(css, /--font-editorial:\s*"Bricolage Grotesque"/);
+  assert.match(glass, /--font-display:var\(--font-editorial\)/);
+  assert.match(glass, /booking-category-tabs/);
+  assert.match(glass, /booking-service-search/);
+  assert.match(glass, /@media\(max-width:480px\)/);
+  assert.match(glass, /booking-payment-grid/);
+  assert.match(glass, /brand-color-grid/);
+  assert.match(glass, /booking-toggle-track/);
+  assert.match(glass, /client-social-button/);
+  assert.match(glass, /client-wallet-panel/);
+  assert.match(app, /form-checkout__expirationDate/);
+  assert.match(app, /openPixPayment/);
+  assert.match(app, /client-card-add/);
+  assert.match(app, /wallet-add-card-disabled/);
+  assert.match(app, /name=\"instagram_url\" type=\"text\" inputmode=\"url\"/);
+  assert.match(glass, /brand-lockup \.brand-name span.*#37b879/s);
+  assert.doesNotMatch(css + glass, /--font-ui:\s*"DM Sans"|--font-editorial:\s*"Lora"/);
+});
+
+
+test('o frontend tem entrada React e mantém o CSS Liquid Glass original', async () => {
+  const root = path.resolve(__dirname, '..');
+  const app = await fs.readFile(path.join(root, 'frontend/src/app/App.jsx'), 'utf8');
+  const main = await fs.readFile(path.join(root, 'frontend/src/main.jsx'), 'utf8');
+  const css = await fs.readFile(path.join(root, 'public/styles.css'), 'utf8');
+  const glass = await fs.readFile(path.join(root, 'public/glass.css'), 'utf8');
+  assert.match(main, /createRoot/);
+  assert.match(app, /LegacyFrontendBridge/);
+  assert.match(app, /id=\"app\"/);
+  assert.match(app, /glass-scene/);
+  assert.ok(css.length > 100000);
+  assert.ok(glass.length > 50000);
+});
+
+test('schema PostgreSQL contém o estado final e vínculo OAuth futuro sem Supabase Auth', async () => {
+  const root = path.resolve(__dirname, '..');
+  const schema = await fs.readFile(path.join(root, 'database/schema.sql'), 'utf8');
+  for (const table of ['salons','users','sessions','professionals','clients','services','appointments','financial_transactions','commissions','professional_services','ai_conversations','client_payment_profiles','client_saved_cards','appointment_payments','auth_identities']) {
+    assert.match(schema, new RegExp('CREATE TABLE ' + table + ' \\('));
+  }
+  assert.match(schema, /UNIQUE\(provider, issuer, provider_subject\)/);
+  assert.doesNotMatch(schema, /schema_migrations|auth\.users|auth\.identities/i);
+  assert.match(schema, /password_hash TEXT,/);
+});
+
+test('SQLite e migrations incrementais foram removidos do projeto', async () => {
+  const root = path.resolve(__dirname, '..');
+  const files = await fs.readdir(root);
+  assert.ok(!files.includes('migrations'));
+  assert.ok(!files.includes('package-lock.json'));
+  const db = await fs.readFile(path.join(root, 'src/db.js'), 'utf8');
+  const pkg = JSON.parse(await fs.readFile(path.join(root, 'package.json'), 'utf8'));
+  assert.doesNotMatch(db, /node:sqlite|SALAON_DB_PATH|BEGIN IMMEDIATE/);
+  assert.match(db, /DATABASE_URL é obrigatório/);
+  assert.ok(!pkg.dependencies?.sqlite3);
+  assert.ok(!pkg.scripts['migrate:sqlite-to-postgres']);
+});

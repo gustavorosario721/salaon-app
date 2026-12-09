@@ -1,0 +1,25 @@
+{
+  "name": "salaon-app",
+  "version": "2.0.0",
+  "private": true,
+  "description": "SalaON — frontend React/Vite e backend Node.js com PostgreSQL",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "seed": "node scripts/seed.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "pg": "8.23.1",
+    "react": "19.1.1",
+    "react-dom": "19.1.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "4.7.0",
+    "vite": "6.3.5"
+  }
+}
