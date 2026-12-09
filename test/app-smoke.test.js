@@ -40,6 +40,7 @@ test('o frontend tem entrada React e mantém o CSS Liquid Glass original', async
   const root = path.resolve(__dirname, '..');
   const app = await fs.readFile(path.join(root, 'frontend/src/app/App.jsx'), 'utf8');
   const main = await fs.readFile(path.join(root, 'frontend/src/main.jsx'), 'utf8');
+  const scene = await fs.readFile(path.join(root, 'frontend/src/components/visual/GlassScene.jsx'), 'utf8');
   const css = await fs.readFile(path.join(root, 'public/styles.css'), 'utf8');
   const glass = await fs.readFile(path.join(root, 'public/glass.css'), 'utf8');
   assert.match(main, /createRoot/);
@@ -47,7 +48,7 @@ test('o frontend tem entrada React e mantém o CSS Liquid Glass original', async
   assert.match(app, /AuthPage/);
   assert.match(app, /LegacyWorkspace/);
   assert.match(app, /id=\"app\"/);
-  assert.match(app, /glass-scene/);
+  assert.match(scene, /glass-scene/);
   assert.ok(css.length > 100000);
   assert.ok(glass.length > 50000);
 });
