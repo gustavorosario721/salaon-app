@@ -37,6 +37,7 @@ export function App() {
     let active = true;
     async function initialize() {
       try {
+        await loadScript('/legacy/core.js', 'data-legacy-core');
         await loadScript('/app.js', 'data-legacy-frontend');
         await loadScript('/glass-fx.js', 'data-glass-effects');
         if (!active) return;
