@@ -43,6 +43,7 @@ test('o frontend tem entrada React e mantém o CSS Liquid Glass original', async
   const css = await fs.readFile(path.join(root, 'public/styles.css'), 'utf8');
   const glass = await fs.readFile(path.join(root, 'public/glass.css'), 'utf8');
   assert.match(main, /createRoot/);
+  assert.doesNotMatch(main, /StrictMode/);
   assert.match(app, /LegacyFrontendBridge/);
   assert.match(app, /id=\"app\"/);
   assert.match(app, /glass-scene/);
@@ -72,4 +73,18 @@ test('SQLite e migrations incrementais foram removidos do projeto', async () => 
   assert.match(db, /DATABASE_URL é obrigatório/);
   assert.ok(!pkg.dependencies?.sqlite3);
   assert.ok(!pkg.scripts['migrate:sqlite-to-postgres']);
+});
+
+test('a autenticação inicial é renderizada por React e o legado só inicia após sessão válida', async () => {
+  const root = path.resolve(__dirname, '..');
+  const app = await fs.readFile(path.join(root, 'frontend/src/app/App.jsx'), 'utf8');
+  const auth = await fs.readFile(path.join(root, 'frontend/src/modules/auth/AuthPage.jsx'), 'utf8');
+  const legacy = await fs.readFile(path.join(root, 'public/app.js'), 'utf8');
+  assert.match(auth, /fetch\('\/api\/auth\/login'/);
+  assert.match(app, /fetch\('\/api\/auth\/me'/);
+  assert.match(app, /<AuthPage onAuthenticated=\{setSession\}/);
+  assert.match(legacy, /window\.SalaONLegacy=\{start\(session\)/);
+  assert.match(legacy, /salaon:session-expired/);
+  assert.match(legacy, /salaon:logout/);
+  assert.doesNotMatch(legacy, /\(async\(\)=>\{try\{const session=await api\('\/api\/auth\/me'/);
 });
