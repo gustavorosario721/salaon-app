@@ -57,8 +57,12 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    const handleLogout = () => setSession(null);
-    const handleExpired = () => setSession(null);
+    const clearLegacyWorkspace = () => {
+      document.getElementById('app')?.replaceChildren();
+      setSession(null);
+    };
+    const handleLogout = clearLegacyWorkspace;
+    const handleExpired = clearLegacyWorkspace;
     window.addEventListener('salaon:logout', handleLogout);
     window.addEventListener('salaon:session-expired', handleExpired);
     return () => {
