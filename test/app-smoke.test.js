@@ -298,3 +298,12 @@ test('alerta de contexto do dashboard respeita as três colunas definidas no CSS
   assert.match(css, /\.nudge-icon\{display:grid;place-items:center/);
   assert.match(css, /@media\(max-width:520px\)\{\.dashboard-nudge\{grid-template-columns:28px minmax\(0,1fr\)/);
 });
+
+test('cliques em áreas comuns do app-shell não são confundidos com navegação', async () => {
+  const root = path.resolve(__dirname, '..');
+  const legacy = await fs.readFile(path.join(root, 'public/app.js'), 'utf8');
+  assert.match(legacy, /class="app-shell ready" data-role="\'\+esc\(state\.user\.role\)\+'" data-current-page="\'\+esc\(state\.page\)\+'/);
+  assert.match(legacy, /e\.target\.closest\('button\[data-action\],button\[data-page\]'\)/);
+  assert.match(legacy, /!target\.contains\(b\)/);
+  assert.doesNotMatch(legacy, /e\.target\.closest\('\[data-action\],\[data-page\]'\)/);
+});
