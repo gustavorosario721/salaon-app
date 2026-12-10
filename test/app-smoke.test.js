@@ -249,8 +249,8 @@ test('handlers de clientes, equipe, serviços, configurações e Copilot são m�
     for (const action of domains[domain] || []) assert.ok(source.includes(action), domain + ' deve registrar ' + action);
   }
   assert.ok(app.indexOf("loadScript('/legacy/actions/copilot.js'") < app.indexOf("loadScript('/app.js'"));
-  assert.match(legacy, /for \\(const domain of \\['clients','team','services','settings','copilot'\\]\\)/);
-  assert.match(legacy, /handler=actionHandlers\\?\\.\\[domain\\]/);
+  assert.ok(legacy.includes("for (const domain of ['clients','team','services','settings','copilot'])"));
+  assert.ok(legacy.includes('const handler=actionHandlers?.[domain]'));
   for (const action of ['new-client','deactivate-client','new-professional','deactivate-professional','new-service','deactivate-service','save-settings','new-user','reset-user-password','deactivate-user','ask-suggestion']) {
     assert.doesNotMatch(legacy, new RegExp("if\\(action==='?" + action + "'?\\)"));
   }
