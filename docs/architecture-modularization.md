@@ -57,3 +57,13 @@ Reduzir acoplamento e concentração de responsabilidades sem alterar regras de 
 ## Limitações de validação desta etapa
 
 As alterações foram gravadas na branch de trabalho. O ambiente desta execução não executou `npm test` nem `npm run build`; portanto, não há afirmação de que os testes ou build passaram. O status de deploy da Vercel deve ser verificado separadamente e não substitui testes funcionais.
+
+
+## Etapa seguinte — navegação principal em React
+
+- Extraído o agrupamento de páginas e a renderização dos links para `frontend/src/modules/navigation/PrimaryNavigation.jsx`.
+- O componente recebe a lista de páginas já filtrada por papel, preservando as permissões existentes e o estado visual da página ativa.
+- O runtime legado mantém temporariamente o shell e os controles globais, mas entrega ao React a região da navegação por um evento de integração explícito.
+- A navegação continua delegando a mudança de página ao runtime atual; isso evita reescrever nesta etapa os fluxos de carregamento dos módulos de negócio.
+- O adaptador de integração desmonta a raiz React anterior antes de montar a nova região, acompanhando a recriação do shell legado.
+- Próxima extração: migrar o cabeçalho e os controles globais para o shell React, mantendo o mesmo contrato de sessão.
