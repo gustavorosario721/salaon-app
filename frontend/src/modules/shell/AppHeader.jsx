@@ -7,7 +7,7 @@ function iconMarkup(name) {
 
 function initials(name) {
   return String(name || 'S')
-    .split(/\\s+/)
+    .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
     .map((part) => part[0])
