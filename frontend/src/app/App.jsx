@@ -40,6 +40,11 @@ export function App() {
         await loadScript('/legacy/core.js', 'data-legacy-core');
         await loadScript('/legacy/actions/agenda.js', 'data-legacy-agenda-actions');
         await loadScript('/legacy/actions/finance.js', 'data-legacy-finance-actions');
+        await loadScript('/legacy/actions/clients.js', 'data-legacy-clients-actions');
+        await loadScript('/legacy/actions/team.js', 'data-legacy-team-actions');
+        await loadScript('/legacy/actions/services.js', 'data-legacy-services-actions');
+        await loadScript('/legacy/actions/settings.js', 'data-legacy-settings-actions');
+        await loadScript('/legacy/actions/copilot.js', 'data-legacy-copilot-actions');
         await loadScript('/app.js', 'data-legacy-frontend');
         await loadScript('/glass-fx.js', 'data-glass-effects');
         if (!active) return;
