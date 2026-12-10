@@ -176,8 +176,30 @@ test('a navegação principal é renderizada por um módulo React e respeita pá
   assert.match(navigation, /onClick=\{\(\) => onNavigate\(id\)\}/);
   assert.match(workspace, /createRoot\(target\)/);
   assert.match(workspace, /salaon:workspace-rendered/);
-  assert.match(workspace, /getNavigationSnapshot/);
-  assert.match(legacy, /<nav id="main-nav" class="main-nav" aria-label="Navegação principal"><\/nav>/);
+  assert.match(workspace, /getHeaderSnapshot/);
+  const header = await fs.readFile(path.join(root, 'frontend/src/modules/shell/AppHeader.jsx'), 'utf8');
+  assert.match(header, /id="main-nav"/);
+  assert.match(legacy, /<div id="main-header"><\/div>/);
   assert.doesNotMatch(legacy, /function navigationMarkup\(/);
   assert.match(legacy, /navigate\(page\)/);
+});
+
+
+test('o cabeçalho e os controles globais são compostos por React sem alterar o bridge legado', async () => {
+  const root = path.resolve(__dirname, '..');
+  const header = await fs.readFile(path.join(root, 'frontend/src/modules/shell/AppHeader.jsx'), 'utf8');
+  const workspace = await fs.readFile(path.join(root, 'frontend/src/app/LegacyWorkspace.jsx'), 'utf8');
+  const legacy = await fs.readFile(path.join(root, 'public/app.js'), 'utf8');
+  assert.match(header, /PrimaryNavigation/);
+  assert.match(header, /onThemeChange/);
+  assert.match(header, /onNotifications/);
+  assert.match(header, /onProfile/);
+  assert.match(header, /onLogout/);
+  assert.match(header, /aria-expanded=\{menuOpen\}/);
+  assert.match(workspace, /<AppHeader/);
+  assert.match(workspace, /getHeaderSnapshot/);
+  assert.match(legacy, /<div id="main-header"><\/div>/);
+  assert.match(legacy, /setTheme\(preference\)/);
+  assert.match(legacy, /showNotifications,showProfile:profileDetails,logout/);
+  assert.doesNotMatch(legacy, /<header class="topbar glass-card">/);
 });
