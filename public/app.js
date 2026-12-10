@@ -225,34 +225,13 @@ function bindPageActions(target){target.onclick=async(e)=>{const b=e.target.clos
  const actionHandlers=window.SalaONLegacyActions;
  if(actionHandlers?.agenda?.handles(action)){await actionHandlers.agenda.handle(action,actionContext);return;}
  if(actionHandlers?.finance?.handles(action)){await actionHandlers.finance.handle(action,actionContext);return;}
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
+
  if(action==='dashboard-range'){state.dashboardRange=b.dataset.range==='month'?'month':Number(b.dataset.range);loadPage();return;}
  
  if(action==='refresh'){loadPage();}
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
+
  if(action==='toggle-password'){togglePassword(b);return;}
- 
- 
+
  if(action==='new-client'||action==='edit-client'){let item=null;if(action==='edit-client'){item=(await api('/api/clients')).find((x)=>x.id===id);}const fields=[{name:'name',label:'Nome',type:'text',maxlength:120},{name:'phone',label:'Telefone',type:'tel',required:false,maxlength:40},{name:'email',label:'E-mail',type:'email',required:false,maxlength:160},{name:'notes',label:'Observações úteis',type:'textarea',required:false,wide:true,maxlength:1000},{name:'consent_contact',label:'Tenho consentimento para contato por telefone ou mensagem',type:'checkbox',help:'Guarde apenas quando a cliente tiver autorizado.'}];openForm(item?'Editar cliente':'Cadastrar cliente',fields,item||{},async(v)=>{await api('/api/clients'+(item?'/'+item.id:''),{method:item?'PUT':'POST',body:v});toast(item?'Cadastro atualizado.':'Cliente cadastrada.');await loadPage();});}
  if(action==='deactivate-client'){if(!confirm('Desativar este cadastro? O histórico de atendimentos será preservado.'))return;await api('/api/clients/'+id,{method:'DELETE',body:{}});toast('Cadastro desativado.');await loadPage();}
  if(action==='client-history'){const [clients,appts]=await Promise.all([api('/api/clients'),api('/api/appointments?from=0000-01-01&to='+today())]),client=clients.find((x)=>x.id===id),rows=appts.filter((x)=>x.client_id===id);openStatic('Histórico de '+(client?client.name:'cliente'),rows.length?'<div class="table-wrap"><table class="data-table"><thead><tr><th>Data</th><th>Serviço</th><th>Profissional</th><th>Status</th><th>Valor</th></tr></thead><tbody>'+rows.map((x)=>'<tr><td>'+dateBR(x.starts_at)+'</td><td>'+esc(x.service_names||'—')+'</td><td>'+esc(x.professional_name||'—')+'</td><td>'+appointmentStatusLabel(x.status)+'</td><td>'+money(x.total_cents)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty-state">Ainda não há atendimentos associados.</div>','Dados operacionais deste salão.');}
@@ -265,8 +244,7 @@ function bindPageActions(target){target.onclick=async(e)=>{const b=e.target.clos
  if(action==='report-csv'){const query=new URLSearchParams({from:state.reportFrom||state.month+'-01',to:state.reportTo||today()});window.location.href='/api/reports.csv?'+query;}
  if(action==='ask-suggestion'){document.getElementById('copilot-question').value=b.dataset.question;document.getElementById('copilot-form').requestSubmit();}
  if(action==='save-settings'){const fd=new FormData(document.getElementById('settings-form')),days=['mon','tue','wed','thu','fri','sat','sun'],hours={};for(const day of days)hours[day]={enabled:fd.has(day+'_enabled'),from:fd.get(day+'_from'),to:fd.get(day+'_to')};const brandColor=fd.get('brand_color')||'violet';await api('/api/settings',{method:'PUT',body:{name:fd.get('salon_name'),opening_hours:hours,booking_enabled:fd.has('booking_enabled'),brand_color:brandColor,whatsapp_phone:fd.get('whatsapp_phone'),instagram_url:fd.get('instagram_url')}});applyBrandColor(brandColor,true);toast('Configurações do salão salvas.');await loadPage();}
- 
- 
+
  if(action==='new-user'){const pros=await api('/api/professionals');openForm('Criar acesso da equipe',[{name:'name',label:'Nome da pessoa',type:'text'},{name:'email',label:'E-mail de acesso',type:'email'},{name:'role',label:'Perfil de acesso',type:'select',options:[['owner','Dona do salão'],['reception','Recepção'],['professional','Profissional']]},{name:'professional_id',label:'Vincular à profissional',type:'select',required:false,placeholder:'Selecione o cadastro da equipe',options:pros.filter((x)=>x.active).map((x)=>[String(x.id),x.name])},{name:'password',label:'Senha inicial (mínimo 6 caracteres)',type:'password',minlength:6}],{role:'reception'},async(v)=>{await api('/api/users',{method:'POST',body:v});toast('Acesso criado. A pessoa deverá trocar a senha ao entrar.');await loadPage();},'Cada pessoa entra com o próprio e-mail. Profissionais precisam estar vinculadas ao cadastro da equipe; recepção não vê os dados financeiros da dona.');const role=modalContent.querySelector('[name=role]'),professional=modalContent.querySelector('[name=professional_id]'),field=professional.closest('.field'),sync=()=>{const required=role.value==='professional';field.hidden=!required;professional.disabled=!required;professional.required=required;if(!required)professional.value='';};role.addEventListener('change',sync);sync();}
  if(action==='reset-user-password'){openForm('Redefinir acesso de '+(await api('/api/users')).find(user=>user.id===id)?.name,[{name:'password',label:'Senha temporária (mínimo 6 caracteres)',type:'password',minlength:6}],{},async value=>{await api('/api/users/'+id+'/reset-password',{method:'POST',body:{password:value.password}});toast('Senha redefinida. Compartilhe por canal seguro; a próxima entrada exigirá troca.');await loadPage();},'A pessoa deverá definir uma nova senha ao entrar. Compartilhe a senha temporária por um canal seguro.');}
  if(action==='deactivate-user'){if(!confirm('Desativar esse acesso e encerrar as sessões abertas?'))return;await api('/api/users/'+id+'/deactivate',{method:'POST',body:{}});toast('Acesso desativado.');await loadPage();}
