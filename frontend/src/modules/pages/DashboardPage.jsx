@@ -11,10 +11,10 @@ function monthOptions(selected) {
 }
 
 function getContext(data) {
-  if (data.overdue?.n > 0) return { tone:'urgent', title:'Há vencimentos em atraso', message:`${data.overdue.n} conta(s) pendente(s), somando ${money(data.overdue.cents)}. Revise os prazos e registre os pagamentos quando forem recebidos.`, action:'dashboard-finance', label:'Revisar contas' };
+  if (data.overdue?.n > 0) return { tone:'urgent', title:'Há vencimentos em atraso', message:`${data.overdue.n} conta(s) pendente(s), somando ${money(data.overdue.cents)}. Revise os prazos e registre os pagamentos quando forem recebidos.`, action:'dashboard-finance', label:'Revisar contas', from:'2000-01-01', to:data.asOf };
   if (!data.current?.count) return { tone:'quiet', title:'Ainda sem movimento pago', message:`Não há entradas ou despesas pagas em ${monthLabel(data.month)}. Registre os lançamentos para acompanhar o resultado real.`, action:'new-transaction', label:'Registrar lançamento' };
   if (data.current.net < 0) return { tone:'watch', title:'Resultado negativo no período', message:`As despesas pagas superam as entradas em ${monthLabel(data.month)}. Veja a distribuição por dia e categoria.`, action:'reports', label:'Analisar período' };
-  if (data.upcomingSummary?.n > 0) return { tone:'watch', title:'Próximos vencimentos no radar', message:`${data.upcomingSummary.n} conta(s) somam ${money(data.upcomingSummary.cents)}. Os valores em aberto ficam fora do resultado realizado.`, action:'dashboard-finance', label:'Ver pendências' };
+  if (data.upcomingSummary?.n > 0) return { tone:'watch', title:'Próximos vencimentos no radar', message:`${data.upcomingSummary.n} conta(s) somam ${money(data.upcomingSummary.cents)}. Os valores em aberto ficam fora do resultado realizado.`, action:'dashboard-finance', label:'Ver pendências', from:'2000-01-01', to:'2099-12-31' };
   return { tone:'clear', title:'Vencimentos em dia', message:'O resultado abaixo considera apenas entradas e despesas pagas neste período.' };
 }
 
@@ -75,7 +75,7 @@ export function DashboardPage() {
     <header className="dash-welcome">
       <div className="welcome-main"><p className="dash-overline">CENTRAL DE GESTÃO <span className="overline-rule" /> {monthLabel(data.month)}</p>
         <h1 id="dashboard-title">{greeting()}, <em>{firstName}.</em></h1><p className="welcome-date">{todayLabel()}</p>
-        <div className={'welcome-context dashboard-nudge nudge-'+context.tone}><div><strong>{context.title}</strong><p>{context.message}</p></div>{context.action && <button className="nudge-action" type="button" data-action={context.action}>{context.label} →</button>}</div>
+        <div className={'welcome-context dashboard-nudge nudge-'+context.tone}><div><strong>{context.title}</strong><p>{context.message}</p></div>{context.action && <button className="nudge-action" type="button" data-action={context.action} data-status={context.action==='dashboard-finance'?'pending':undefined} data-from={context.from} data-to={context.to}>{context.label} →</button>}</div>
       </div>
       <div className="welcome-actions"><label className="month-picker"><span>Mês de análise</span><select id="dashboard-month" value={month} onChange={(event)=>{setMonth(event.target.value);core().state.month=event.target.value;}}>{monthOptions(month)}</select></label>
         <div className="quick-actions"><button className="button primary dash-action" data-action="new-transaction" type="button">＋ Novo lançamento</button><button className="button secondary dash-action" data-action="new-client" type="button">＋ Nova cliente</button><button className="button secondary dash-action" data-page="agenda" type="button">Abrir agenda</button></div>
