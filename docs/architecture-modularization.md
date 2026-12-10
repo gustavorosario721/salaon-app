@@ -76,7 +76,7 @@ As alterações foram gravadas na branch de trabalho. O ambiente desta execuçã
 - A navegação continua recebendo do backend de interface a lista de páginas já autorizadas por papel; o React não calcula nem amplia permissões.
 - O adaptador `LegacyWorkspace` agora monta uma única raiz React no cabeçalho e delega operações de negócio ao bridge legado.
 - O runtime legado continua responsável pelos fluxos existentes de perfil, notificações, tema, sessão e carregamento das páginas. Nenhuma rota de API, autenticação, regra de negócio ou persistência foi alterada.
-- Próxima etapa recomendada: separar os handlers de ações por domínio, começando por agenda/reservas e financeiro, sem alterar os contratos atuais.
+- A separação dos handlers de agenda/reservas e financeiro foi concluída na Etapa 3, mantendo os contratos e o runtime legado como adaptador temporário.
 
 
 ## Etapa 3 — handlers de agenda/reservas e financeiro
