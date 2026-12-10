@@ -214,10 +214,10 @@ test('handlers de agenda/reservas e financeiro são carregados antes do dispatch
   assert.ok(app.indexOf("loadScript('/legacy/core.js'") < app.indexOf("loadScript('/legacy/actions/agenda.js'"));
   assert.ok(app.indexOf("loadScript('/legacy/actions/agenda.js'") < app.indexOf("loadScript('/legacy/actions/finance.js'"));
   assert.ok(app.indexOf("loadScript('/legacy/actions/finance.js'") < app.indexOf("loadScript('/app.js'"));
-  for (const action of ['client-booking-submit', 'new-appointment', 'agenda-mode', 'appointment-status']) {
+  for (const action of ['client-booking-submit', 'new-appointment', 'new-block', 'edit-appointment', 'agenda-mode', 'appointment-status']) {
     assert.match(agenda, new RegExp(action));
   }
-  for (const action of ['new-transaction', 'settle-transaction', 'void-transaction', 'cash', 'pay-commission']) {
+  for (const action of ['new-transaction', 'settle-transaction', 'void-transaction', 'cash', 'pay-commission', 'new-category', 'new-payment-method']) {
     assert.match(finance, new RegExp(action));
   }
   assert.match(legacy, /actionHandlers\?\.agenda\?\.handles\(action\)/);
