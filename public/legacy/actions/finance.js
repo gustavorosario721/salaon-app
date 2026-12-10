@@ -4,7 +4,7 @@
   const supportedActions = new Set(["dashboard-finance","new-transaction","edit-transaction","settle-transaction","void-transaction","finance-filter","cash","pay-commission","new-category","new-payment-method"]);
   async function handle(action, context) {
     const {
-      state, b, id, api, loadPage, toast, openForm, openStatic,
+      state, b, id, api, loadPage, renderShell, toast, openForm, openStatic,
       openPixPayment, openMercadoPagoCardForm, openTransaction,
       selectData, moneyInput, today, addDays, money, toISODate,
       shiftMonthClient, appointmentStatusLabel, modalContent
