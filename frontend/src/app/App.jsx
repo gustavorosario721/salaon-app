@@ -38,6 +38,8 @@ export function App() {
     async function initialize() {
       try {
         await loadScript('/legacy/core.js', 'data-legacy-core');
+        await loadScript('/legacy/actions/agenda.js', 'data-legacy-agenda-actions');
+        await loadScript('/legacy/actions/finance.js', 'data-legacy-finance-actions');
         await loadScript('/app.js', 'data-legacy-frontend');
         await loadScript('/glass-fx.js', 'data-glass-effects');
         if (!active) return;
