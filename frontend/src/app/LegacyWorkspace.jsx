@@ -60,7 +60,7 @@ export function LegacyWorkspace({ session }) {
         pageRoot = createRoot(target);
       }
       bridge.bindPageActions(target);
-      pageRoot.render(<Page key={event.detail.page} />);
+      pageRoot.render(<Page key={event.detail.key || event.detail.page} />);
     }
 
     window.addEventListener('salaon:workspace-rendered', mountHeader);
