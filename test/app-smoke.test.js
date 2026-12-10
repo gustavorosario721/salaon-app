@@ -196,7 +196,7 @@ test('o cabeçalho e os controles globais são compostos por React sem alterar o
   assert.match(header, /aria-expanded=\{menuOpen\}/);
   assert.match(workspace, /<AppHeader/);
   assert.match(workspace, /getHeaderSnapshot/);
-  assert.match(legacy, /<div id="main-header"><\\/div>/);
+  assert.match(legacy, /<div id="main-header"><\/div>/);
   assert.match(legacy, /setTheme\(preference\)/);
   assert.match(legacy, /showNotifications,showProfile:profileDetails,logout/);
   assert.doesNotMatch(legacy, /<header class="topbar glass-card">/);
