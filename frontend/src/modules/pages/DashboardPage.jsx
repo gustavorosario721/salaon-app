@@ -33,19 +33,24 @@ function DashboardChart({ data }) {
     const limit = range === 'month' ? result.length : Number(range);
     return result.slice(-limit);
   }, [data, range]);
-  const max = Math.max(1, ...days.flatMap((day) => [day.income, day.expense, Math.abs(day.net)]));
   if (!days.length || !(data.daily || []).length) return <div className="dash-chart-empty"><strong>Sem movimento pago em {monthLabel(data.month)}</strong><span>Quando houver lançamentos pagos, entradas, despesas e resultado diário aparecerão aqui.</span><button className="button secondary small" data-action="new-transaction" type="button">Registrar lançamento</button></div>;
+  const values = days.flatMap((day) => [day.income, day.expense, day.net]);
+  const rawMin = Math.min(0, ...values), rawMax = Math.max(0, ...values);
+  const span = Math.max(rawMax - rawMin, 1), low = rawMin - span * .08, high = rawMax + span * .08;
+  const W=820,H=292,left=68,right=18,top=22,bottom=42,plotW=W-left-right,plotH=H-top-bottom;
+  const x=(index)=>days.length===1?left+plotW/2:left+index*plotW/(days.length-1);
+  const y=(value)=>top+(high-value)*plotH/(high-low);
+  const series=[['income','Entradas recebidas'],['expense','Despesas pagas'],['net','Resultado líquido']];
+  const paths=series.map(([key])=><path key={key} className={'pulse-line line-'+key} d={days.map((day,index)=>(index?'L':'M')+x(index).toFixed(1)+' '+y(day[key]).toFixed(1)).join(' ')}/>);
+  const grid=Array.from({length:5},(_,index)=>{
+    const value=high-(high-low)*index/4,yy=y(value);
+    return <g key={index}><line className="pulse-grid" x1={left} y1={yy} x2={W-right} y2={yy}/><text className="pulse-axis" x={left-9} y={yy+4} textAnchor="end">{new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',notation:'compact',maximumFractionDigits:1}).format(value/100)}</text></g>;
+  });
+  const ticks=Array.from(new Set([0,Math.round((days.length-1)*.25),Math.round((days.length-1)*.5),Math.round((days.length-1)*.75),days.length-1]));
   return <>
-    <div className="pulse-tools"><div className="chart-range" role="group" aria-label="Período do gráfico">
-      {[['7','7 dias'],['14','14 dias'],['month','Mês']].map(([value,label]) => <button key={value} type="button" data-action="dashboard-range" data-range={value} aria-pressed={range===value}>{label}</button>)}
-    </div></div>
-    <div className="chart" role="img" aria-label="Movimento diário de entradas, despesas e resultado">
-      {days.map((day) => <div className="chart-day" key={day.day} title={dateBR(day.day) + ' · Entradas ' + money(day.income) + ' · Despesas ' + money(day.expense) + ' · Resultado ' + money(day.net)}>
-        <div className="bar-shell"><div className="bar-fill" style={{height:Math.max(2,Math.round(day.income/max*100))+'%'}} /></div>
-        <span className="bar-label">{day.day.slice(8,10)}</span>
-      </div>)}
-    </div>
-    <div className="pulse-legend"><span><i className="legend-dot dot-income" />Entradas recebidas</span><span><i className="legend-dot dot-expense" />Despesas pagas</span><span><i className="legend-dot dot-net" />Resultado líquido</span></div>
+    <div className="pulse-tools"><div className="chart-range" role="group" aria-label="Período do gráfico">{[['7','7 dias'],['14','14 dias'],['month','Mês']].map(([value,label])=><button key={value} type="button" data-action="dashboard-range" data-range={value} aria-pressed={range===value}>{label}</button>)}</div></div>
+    <div className="pulse-chart-wrap"><svg className="pulse-svg" viewBox={'0 0 '+W+' '+H} role="group" aria-label={'Movimento financeiro diário de '+monthLabel(data.month)}>{grid}{paths}{days.map((day,index)=><g className="pulse-day" key={day.day} tabIndex="0" role="img" aria-label={dateBR(day.day)+' — entradas '+money(day.income)+', despesas '+money(day.expense)+', resultado '+money(day.net)}><title>{dateBR(day.day)+' | Entradas: '+money(day.income)+' | Despesas: '+money(day.expense)+' | Resultado: '+money(day.net)}</title><circle className="pulse-point point-income" cx={x(index)} cy={y(day.income)} r="3.2"/><circle className="pulse-point point-expense" cx={x(index)} cy={y(day.expense)} r="3.2"/><circle className="pulse-point point-net" cx={x(index)} cy={y(day.net)} r="3.2"/></g>)}{ticks.map((index)=><text key={index} className="pulse-axis pulse-date" x={x(index)} y={H-13} textAnchor="middle">{days[index].day.slice(8,10)+'/'+days[index].day.slice(5,7)}</text>)}</svg></div>
+    <div className="pulse-legend"><span><i className="legend-dot dot-income"/>Entradas recebidas</span><span><i className="legend-dot dot-expense"/>Despesas pagas</span><span><i className="legend-dot dot-net"/>Resultado líquido</span></div>
     <details className="chart-data"><summary>Ver valores diários em tabela</summary><div className="chart-table-wrap"><table className="chart-table"><thead><tr><th>Dia</th><th>Entradas</th><th>Despesas</th><th>Resultado</th></tr></thead><tbody>{days.map((day)=><tr key={day.day}><th>{dateBR(day.day)}</th><td>{money(day.income)}</td><td>{money(day.expense)}</td><td>{money(day.net)}</td></tr>)}</tbody></table></div></details>
   </>;
 }
@@ -75,7 +80,7 @@ export function DashboardPage() {
     <header className="dash-welcome">
       <div className="welcome-main"><p className="dash-overline">CENTRAL DE GESTÃO <span className="overline-rule" /> {monthLabel(data.month)}</p>
         <h1 id="dashboard-title">{greeting()}, <em>{firstName}.</em></h1><p className="welcome-date">{todayLabel()}</p>
-        <div className={'welcome-context dashboard-nudge nudge-'+context.tone}><div><strong>{context.title}</strong><p>{context.message}</p></div>{context.action && <button className="nudge-action" type="button" data-action={context.action} data-status={context.action==='dashboard-finance'?'pending':undefined} data-from={context.from} data-to={context.to}>{context.label} →</button>}</div>
+        <div className={'welcome-context dashboard-nudge nudge-'+context.tone}><div><strong>{context.title}</strong><p>{context.message}</p></div>{context.action && <button className="nudge-action" type="button" {...(context.action==='reports'?{'data-page':'reports'}:{'data-action':context.action,'data-status':context.action==='dashboard-finance'?'pending':undefined,'data-from':context.from,'data-to':context.to})}>{context.label} →</button>}</div>
       </div>
       <div className="welcome-actions"><label className="month-picker"><span>Mês de análise</span><select id="dashboard-month" value={month} onChange={(event)=>{setMonth(event.target.value);core().state.month=event.target.value;}}>{monthOptions(month)}</select></label>
         <div className="quick-actions"><button className="button primary dash-action" data-action="new-transaction" type="button">＋ Novo lançamento</button><button className="button secondary dash-action" data-action="new-client" type="button">＋ Nova cliente</button><button className="button secondary dash-action" data-page="agenda" type="button">Abrir agenda</button></div>
