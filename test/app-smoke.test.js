@@ -164,3 +164,20 @@ test('dashboard recebe localDate por injeção de dependência', async () => {
   assert.ok(dashboard.includes('function createDashboardService({ db, monthBounds, priorMonth, localDate })'));
   assert.ok(server.includes('createDashboardService({ db, monthBounds, priorMonth, localDate })'));
 });
+
+
+test('a navegação principal é renderizada por um módulo React e respeita páginas permitidas', async () => {
+  const root = path.resolve(__dirname, '..');
+  const navigation = await fs.readFile(path.join(root, 'frontend/src/modules/navigation/PrimaryNavigation.jsx'), 'utf8');
+  const workspace = await fs.readFile(path.join(root, 'frontend/src/app/LegacyWorkspace.jsx'), 'utf8');
+  const legacy = await fs.readFile(path.join(root, 'public/app.js'), 'utf8');
+  assert.match(navigation, /pages\.filter/);
+  assert.match(navigation, /currentPage === id/);
+  assert.match(navigation, /onClick=\{\(\) => onNavigate\(id\)\}/);
+  assert.match(workspace, /createRoot\(target\)/);
+  assert.match(workspace, /salaon:workspace-rendered/);
+  assert.match(workspace, /getNavigationSnapshot/);
+  assert.match(legacy, /<nav id="main-nav" class="main-nav" aria-label="Navegação principal"><\/nav>/);
+  assert.doesNotMatch(legacy, /function navigationMarkup\(/);
+  assert.match(legacy, /navigate\(page\)/);
+});
