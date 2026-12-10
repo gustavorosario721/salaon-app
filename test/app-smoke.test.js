@@ -161,6 +161,6 @@ test('dashboard recebe localDate por injeção de dependência', async () => {
   const root = path.resolve(__dirname, '..');
   const dashboard = await fs.readFile(path.join(root, 'src/services/dashboard.js'), 'utf8');
   const server = await fs.readFile(path.join(root, 'src/server.js'), 'utf8');
-  assert.match(dashboard, /function createDashboardService\\(\\{ db, monthBounds, priorMonth, localDate \\}\\)/);
-  assert.match(server, /createDashboardService\\(\\{ db, monthBounds, priorMonth, localDate \\}\\)/);
+  assert.ok(dashboard.includes('function createDashboardService({ db, monthBounds, priorMonth, localDate })'));
+  assert.ok(server.includes('createDashboardService({ db, monthBounds, priorMonth, localDate })'));
 });
