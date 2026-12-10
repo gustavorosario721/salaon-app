@@ -31,10 +31,6 @@ export function AppHeader({
   const [theme, setTheme] = useState(themePreference || 'system');
 
   useEffect(() => {
-    setTheme(themePreference || 'system');
-  }, [themePreference]);
-
-  useEffect(() => {
     function handleKeyDown(event) {
       if (event.key !== 'Escape' || !menuOpen) return;
       setMenuOpen(false);
