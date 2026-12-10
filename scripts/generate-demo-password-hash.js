@@ -19,7 +19,7 @@ process.stdin.resume();
 function finish() {
   process.stdin.setRawMode(false);
   process.stdin.pause();
-  process.stdout.write('\\n');
+  process.stdout.write('\n');
   if (password.length < 12) {
     password = '';
     console.error('A senha precisa ter pelo menos 12 caracteres.');
@@ -38,7 +38,7 @@ process.stdin.on('data', (chunk) => {
   for (const character of decoder.write(chunk)) {
     if (character === '\u0003') {
       process.stdin.setRawMode(false);
-      process.stdout.write('\\nCancelado.\\n');
+      process.stdout.write('\nCancelado.\n');
       process.exit(130);
     }
     if (character === '\r' || character === '\n') {
