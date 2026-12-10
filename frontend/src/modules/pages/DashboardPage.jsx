@@ -56,7 +56,7 @@ function DashboardChart({ data }) {
 }
 
 export function DashboardPage() {
-  const [month, setMonth] = useState(core().state.month);
+  const month = core().state.month;
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -82,7 +82,7 @@ export function DashboardPage() {
         <h1 id="dashboard-title">{greeting()}, <em>{firstName}.</em></h1><p className="welcome-date">{todayLabel()}</p>
         <div className={'welcome-context dashboard-nudge nudge-'+context.tone}><div><strong>{context.title}</strong><p>{context.message}</p></div>{context.action && <button className="nudge-action" type="button" {...(context.action==='reports'?{'data-page':'reports'}:{'data-action':context.action,'data-status':context.action==='dashboard-finance'?'pending':undefined,'data-from':context.from,'data-to':context.to})}>{context.label} →</button>}</div>
       </div>
-      <div className="welcome-actions"><label className="month-picker"><span>Mês de análise</span><select id="dashboard-month" value={month} onChange={(event)=>{setMonth(event.target.value);core().state.month=event.target.value;}}>{monthOptions(month)}</select></label>
+      <div className="welcome-actions"><label className="month-picker"><span>Mês de análise</span><select id="dashboard-month" defaultValue={month}>{monthOptions(month)}</select></label>
         <div className="quick-actions"><button className="button primary dash-action" data-action="new-transaction" type="button">＋ Novo lançamento</button><button className="button secondary dash-action" data-action="new-client" type="button">＋ Nova cliente</button><button className="button secondary dash-action" data-page="agenda" type="button">Abrir agenda</button></div>
       </div>
     </header>
