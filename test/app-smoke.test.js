@@ -86,8 +86,8 @@ test('a autenticação inicial é renderizada por React e o legado só inicia ap
   assert.match(app, /fetch\('\/api\/auth\/me'/);
   assert.match(app, /<AuthPage onAuthenticated=\{setSession\}/);
   assert.match(legacy, /window\.SalaONLegacy=\{start\(session\)/);
-  assert.match(legacy, /salaon:session-expired/);
-  assert.match(legacy, /salaon:logout/);
+  assert.match(app, /salaon:session-expired/);
+  assert.match(app, /salaon:logout/);
   assert.doesNotMatch(legacy, /\(async\(\)=>\{try\{const session=await api\('\/api\/auth\/me'/);
 });
 
@@ -249,9 +249,8 @@ test('handlers de clientes, equipe, serviços, configurações e Copilot são m�
     for (const action of domains[domain] || []) assert.ok(source.includes(action), domain + ' deve registrar ' + action);
   }
   assert.ok(app.indexOf("loadScript('/legacy/actions/copilot.js'") < app.indexOf("loadScript('/app.js'"));
-  for (const domain of ['clients','team','services','settings','copilot']) {
-    assert.match(legacy, new RegExp("handler=actionHandlers\\?\\.\\[" + domain + "\\]"));
-  }
+  assert.match(legacy, /for \\(const domain of \\['clients','team','services','settings','copilot'\\]\\)/);
+  assert.match(legacy, /handler=actionHandlers\\?\\.\\[domain\\]/);
   for (const action of ['new-client','deactivate-client','new-professional','deactivate-professional','new-service','deactivate-service','save-settings','new-user','reset-user-password','deactivate-user','ask-suggestion']) {
     assert.doesNotMatch(legacy, new RegExp("if\\(action==='?" + action + "'?\\)"));
   }
