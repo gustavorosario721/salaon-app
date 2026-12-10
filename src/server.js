@@ -10,7 +10,6 @@ const { createReportsService } = require("./services/reports");
 const {
   loadEnv
 } = require("./config");
-const { serviceCatalog, defaultPaymentMethods } = require("./catalog");
 const {
   hashPassword,
   verifyPassword,
