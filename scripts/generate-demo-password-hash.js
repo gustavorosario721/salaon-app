@@ -11,7 +11,7 @@ if (!process.stdin.isTTY || typeof process.stdin.setRawMode !== 'function') {
 }
 
 const decoder = new StringDecoder('utf8');
-process.stdout.write('Senha da conta demonstrativa (mínimo 12 caracteres): ');
+process.stdout.write('Senha da conta demonstrativa (mínimo 6 caracteres): ');
 let password = '';
 process.stdin.setRawMode(true);
 process.stdin.resume();
@@ -20,9 +20,9 @@ function finish() {
   process.stdin.setRawMode(false);
   process.stdin.pause();
   process.stdout.write('\n');
-  if (password.length < 12) {
+  if (password.length < 6) {
     password = '';
-    console.error('A senha precisa ter pelo menos 12 caracteres.');
+    console.error('A senha precisa ter pelo menos 6 caracteres.');
     process.exitCode = 1;
     return;
   }
