@@ -203,3 +203,25 @@ test('o cabeçalho e os controles globais são compostos por React sem alterar o
   assert.match(legacy, /showNotifications,showProfile:profileDetails,logout/);
   assert.doesNotMatch(legacy, /<header class="topbar glass-card">/);
 });
+
+
+test('handlers de agenda/reservas e financeiro são carregados antes do dispatcher legado', async () => {
+  const root = path.resolve(__dirname, '..');
+  const app = await fs.readFile(path.join(root, 'frontend/src/app/App.jsx'), 'utf8');
+  const legacy = await fs.readFile(path.join(root, 'public/app.js'), 'utf8');
+  const agenda = await fs.readFile(path.join(root, 'public/legacy/actions/agenda.js'), 'utf8');
+  const finance = await fs.readFile(path.join(root, 'public/legacy/actions/finance.js'), 'utf8');
+  assert.ok(app.indexOf("loadScript('/legacy/core.js'") < app.indexOf("loadScript('/legacy/actions/agenda.js'"));
+  assert.ok(app.indexOf("loadScript('/legacy/actions/agenda.js'") < app.indexOf("loadScript('/legacy/actions/finance.js'"));
+  assert.ok(app.indexOf("loadScript('/legacy/actions/finance.js'") < app.indexOf("loadScript('/app.js'"));
+  for (const action of ['client-booking-submit', 'new-appointment', 'agenda-mode', 'appointment-status']) {
+    assert.match(agenda, new RegExp(action));
+  }
+  for (const action of ['new-transaction', 'settle-transaction', 'void-transaction', 'cash', 'pay-commission']) {
+    assert.match(finance, new RegExp(action));
+  }
+  assert.match(legacy, /actionHandlers\?\.agenda\?\.handles\(action\)/);
+  assert.match(legacy, /actionHandlers\?\.finance\?\.handles\(action\)/);
+  assert.doesNotMatch(legacy, /if\(action==='new-transaction'\)/);
+  assert.doesNotMatch(legacy, /if\(action==='client-booking-submit'\)/);
+});
