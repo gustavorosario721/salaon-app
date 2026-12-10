@@ -177,7 +177,9 @@ test('a navegação principal é renderizada por um módulo React e respeita pá
   assert.match(workspace, /createRoot\(target\)/);
   assert.match(workspace, /salaon:workspace-rendered/);
   assert.match(workspace, /getHeaderSnapshot/);
-  assert.match(legacy, /<nav id="main-nav" class="main-nav" aria-label="Navegação principal"><\/nav>/);
+  const header = await fs.readFile(path.join(root, 'frontend/src/modules/shell/AppHeader.jsx'), 'utf8');
+  assert.match(header, /id="main-nav"/);
+  assert.match(legacy, /<div id="main-header"><\\/div>/);
   assert.doesNotMatch(legacy, /function navigationMarkup\(/);
   assert.match(legacy, /navigate\(page\)/);
 });
