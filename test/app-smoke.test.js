@@ -113,6 +113,8 @@ test('dados demonstrativos são provisionados por SQL isolado, não por seed Jav
   assert.match(sql, /SalaON Estúdio de Beleza \(Demonstração\)/);
   assert.match(sql, /dona@salaon\.local/);
   assert.match(sql, /must_change_password/);
+  const passwordHelper = await fs.readFile(path.join(root, 'scripts/generate-demo-password-hash.js'), 'utf8');
+  assert.match(passwordHelper, /password.length < 6/);
   assert.match(sql, /pbkdf2\\\$260000/);
   assert.match(sql, /LOWER\(email\)/);
   assert.doesNotMatch(sql, /DELETE FROM public\./i);
