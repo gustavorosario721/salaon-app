@@ -66,4 +66,14 @@ As alterações foram gravadas na branch de trabalho. O ambiente desta execuçã
 - O runtime legado mantém temporariamente o shell e os controles globais, mas entrega ao React a região da navegação por um evento de integração explícito.
 - A navegação continua delegando a mudança de página ao runtime atual; isso evita reescrever nesta etapa os fluxos de carregamento dos módulos de negócio.
 - O adaptador de integração desmonta a raiz React anterior antes de montar a nova região, acompanhando a recriação do shell legado.
-- Próxima extração: migrar o cabeçalho e os controles globais para o shell React, mantendo o mesmo contrato de sessão.
+- O cabeçalho completo e os controles globais agora são renderizados por React; o adaptador legado fornece apenas dados e callbacks para navegação, tema, notificações, perfil e encerramento de sessão.
+
+
+## Etapa seguinte — cabeçalho e controles globais em React
+
+- Migrado o cabeçalho completo para `frontend/src/modules/shell/AppHeader.jsx`, incluindo marca, navegação principal, menu móvel, notificações, seleção de tema, perfil e saída.
+- O componente React usa os mesmos nomes de classes, regiões e pontos de integração visuais, preservando a identidade Liquid Glass v2 e as regras CSS responsivas existentes.
+- A navegação continua recebendo do backend de interface a lista de páginas já autorizadas por papel; o React não calcula nem amplia permissões.
+- O adaptador `LegacyWorkspace` agora monta uma única raiz React no cabeçalho e delega operações de negócio ao bridge legado.
+- O runtime legado continua responsável pelos fluxos existentes de perfil, notificações, tema, sessão e carregamento das páginas. Nenhuma rota de API, autenticação, regra de negócio ou persistência foi alterada.
+- Próxima etapa recomendada: separar os handlers de ações por domínio, começando por agenda/reservas e financeiro, sem alterar os contratos atuais.
