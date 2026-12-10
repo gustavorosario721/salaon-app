@@ -753,7 +753,7 @@ async function handle(req, res, url) {
       next = requiredText(data.new_password, "Nova senha", 256),
       user = await db.prepare("SELECT password_hash FROM users WHERE id=?").get(session.id);
     if (!verifyPassword(old, user.password_hash)) fail(400, "A senha atual não confere.");
-    if (next.length < 12) fail(400, "Use uma senha com pelo menos 12 caracteres.");
+    if (next.length < 6) fail(400, "Use uma senha com pelo menos 6 caracteres.");
     await db.prepare("UPDATE users SET password_hash=?,must_change_password=0 WHERE id=?").run(hashPassword(next), session.id);
     await db.prepare("DELETE FROM sessions WHERE user_id=?").run(session.id);
     const fresh = await createSession(session.id);
@@ -1234,7 +1234,7 @@ async function handle(req, res, url) {
       password = requiredText(d.password, "Senha inicial", 256),
       role = ["owner", "reception", "professional"].includes(d.role) ? d.role : fail(400, "Papel inválido.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail(400, "Informe um e-mail válido.");
-    if (password.length < 12) fail(400, "Use uma senha inicial com pelo menos 12 caracteres.");
+    if (password.length < 6) fail(400, "Use uma senha inicial com pelo menos 6 caracteres.");
     let prof = d.professional_id ? integer(d.professional_id, "Profissional", 1, 2147483647) : null;
     if (role === "professional") {
       if (!prof) fail(400, "Vincule o acesso ao cadastro da equipe.");
@@ -1264,7 +1264,7 @@ async function handle(req, res, url) {
     if (!target.active) fail(409, "Ative o acesso antes de redefinir a senha.");
     const data = await body(req),
       password = requiredText(data.password, "Senha temporária", 256);
-    if (password.length < 12) fail(400, "Use uma senha temporária com pelo menos 12 caracteres.");
+    if (password.length < 6) fail(400, "Use uma senha temporária com pelo menos 6 caracteres.");
     await db.prepare("UPDATE users SET password_hash=?,must_change_password=1 WHERE id=? AND salon_id=?").run(hashPassword(password), id, session.salon_id);
     await db.prepare("DELETE FROM sessions WHERE user_id=?").run(id);
     await audit(session, "reset", "user_password", id, {});
