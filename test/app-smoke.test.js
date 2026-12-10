@@ -307,3 +307,12 @@ test('cliques em áreas comuns do app-shell não são confundidos com navegaçã
   assert.match(legacy, /!target\.contains\(b\)/);
   assert.doesNotMatch(legacy, /e\.target\.closest\('\[data-action\],\[data-page\]'\)/);
 });
+
+test('seletor do mês do dashboard mantém os meses seguintes ao período selecionado', async () => {
+  const root = path.resolve(__dirname, '..');
+  const dashboard = await fs.readFile(path.join(root, 'frontend/src/modules/pages/DashboardPage.jsx'), 'utf8');
+  assert.match(dashboard, /function monthOptions\(\)/);
+  assert.match(dashboard, /core\(\)\.today\(\)\.slice\(0, 7\)\.split\('-'\)\.map\(Number\)/);
+  assert.doesNotMatch(dashboard, /selected\.split\('-'\)/);
+  assert.match(dashboard, /monthOptions\(\)/);
+});
