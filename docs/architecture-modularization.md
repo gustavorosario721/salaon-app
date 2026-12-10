@@ -77,3 +77,18 @@ As alterações foram gravadas na branch de trabalho. O ambiente desta execuçã
 - O adaptador `LegacyWorkspace` agora monta uma única raiz React no cabeçalho e delega operações de negócio ao bridge legado.
 - O runtime legado continua responsável pelos fluxos existentes de perfil, notificações, tema, sessão e carregamento das páginas. Nenhuma rota de API, autenticação, regra de negócio ou persistência foi alterada.
 - Próxima etapa recomendada: separar os handlers de ações por domínio, começando por agenda/reservas e financeiro, sem alterar os contratos atuais.
+
+
+## Etapa 3 — handlers de agenda/reservas e financeiro
+
+- Extraídos os handlers de agenda e reservas para `public/legacy/actions/agenda.js`.
+- Extraídos os handlers financeiros para `public/legacy/actions/finance.js`, incluindo lançamentos, baixa/estorno, caixa, categorias/formas de pagamento, comissões e filtros de visão financeira.
+- Os módulos registram apenas os domínios que atendem e recebem um contexto explícito do adaptador legado. O dispatcher principal delega a ação ao módulo correspondente e mantém os demais handlers no runtime original.
+- Os scripts de domínio são carregados depois do núcleo compartilhado e antes de `public/app.js`, preservando a ordem de inicialização.
+- A implementação dos fluxos, endpoints, payloads, mensagens, validações, permissões e regras de negócio foi preservada; não houve alteração de backend, banco ou CSS.
+- O handler de ações restante continua responsável pelos demais domínios, que serão extraídos em etapas posteriores.
+
+### Validação da etapa 3
+
+- Adicionados testes estruturais para a ordem de carregamento, registro dos módulos e delegação de ações.
+- O build de preview da Vercel será usado para validar a compilação do frontend. Testes Node e validação funcional de ponta a ponta ainda precisam ser executados em ambiente apropriado; o build isoladamente não comprova os fluxos de agenda e financeiro.
