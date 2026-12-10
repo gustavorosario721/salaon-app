@@ -19,7 +19,7 @@ function getContext(data) {
 }
 
 function DashboardChart({ data }) {
-  const [range, setRange] = useState(String(core().state.dashboardRange || 'month'));
+  const range = String(core().state.dashboardRange || 'month');
   const days = useMemo(() => {
     const start = data.period.start, end = data.period.end;
     const count = Math.max(1, Math.round((Date.parse(end + 'T00:00:00Z') - Date.parse(start + 'T00:00:00Z')) / 86400000) + 1);
@@ -37,7 +37,7 @@ function DashboardChart({ data }) {
   if (!days.length || !(data.daily || []).length) return <div className="dash-chart-empty"><strong>Sem movimento pago em {monthLabel(data.month)}</strong><span>Quando houver lançamentos pagos, entradas, despesas e resultado diário aparecerão aqui.</span><button className="button secondary small" data-action="new-transaction" type="button">Registrar lançamento</button></div>;
   return <>
     <div className="pulse-tools"><div className="chart-range" role="group" aria-label="Período do gráfico">
-      {[['7','7 dias'],['14','14 dias'],['month','Mês']].map(([value,label]) => <button key={value} type="button" data-action="dashboard-range" data-range={value} aria-pressed={range===value} onClick={() => setRange(value)}>{label}</button>)}
+      {[['7','7 dias'],['14','14 dias'],['month','Mês']].map(([value,label]) => <button key={value} type="button" data-action="dashboard-range" data-range={value} aria-pressed={range===value}>{label}</button>)}
     </div></div>
     <div className="chart" role="img" aria-label="Movimento diário de entradas, despesas e resultado">
       {days.map((day) => <div className="chart-day" key={day.day} title={dateBR(day.day) + ' · Entradas ' + money(day.income) + ' · Despesas ' + money(day.expense) + ' · Resultado ' + money(day.net)}>
