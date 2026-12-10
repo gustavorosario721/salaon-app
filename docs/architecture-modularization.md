@@ -109,3 +109,21 @@ As alterações foram gravadas na branch de trabalho. O ambiente desta execuçã
 
 - Adicionados testes estruturais para ordem de carregamento, registro dos módulos, ações extraídas e delegação do dispatcher.
 - Build e testes completos ainda precisam ser executados em ambiente com dependências instaladas; testes estruturais não substituem validação funcional de ponta a ponta.
+
+
+## Etapa 5 — primeiras telas de negócio em React
+
+- Criados módulos React independentes para dashboard da dona, clientes, serviços e equipe em `frontend/src/modules/pages/`.
+- As telas usam estado React, carregamento assíncrono e consumo direto da API existente pelo cliente autenticado compartilhado. Não foi criada uma nova camada de autenticação nem foram alterados endpoints ou payloads.
+- O dashboard da dona mantém os indicadores financeiros e operacionais, vencimentos, agenda dos próximos dias, filtros por mês e atalhos para os fluxos existentes.
+- Clientes mantém busca, histórico, consentimento, visitas e ações de cadastro/edição/desativação. Serviços mantém preços, duração, categorias, comissões e ações de gestão. Equipe mantém profissionais e demonstrativos de comissão.
+- As telas são selecionadas conforme o papel atual: dashboard para dona; clientes/equipe/serviços para dona e recepção; serviços para profissional. A lista de navegação e a autorização real continuam sendo controladas pelo runtime/backend existentes.
+- Os botões React preservam os identificadores de ação e delegam temporariamente os formulários e operações ao dispatcher legado. O runtime antigo continua atendendo às demais telas e ao portal da cliente.
+- A integração desmonta a raiz React quando a navegação retorna a uma tela legada ou quando o shell é recriado. Atualizações de dados remontam a tela para recarregar o estado do servidor.
+- Nenhuma regra de negócio, contrato HTTP, autenticação, permissão do backend, banco PostgreSQL, configuração de infraestrutura ou identidade CSS Liquid Glass foi alterada.
+
+### Validação da etapa 5
+
+- Adicionados testes estruturais para os quatro módulos React, carregamento por papel, integração com a ponte legada e preservação das ações existentes.
+- A compilação de produção/preview da Vercel valida a transformação JSX/Vite. A execução de `npm test` e a validação funcional com perfis reais ainda são necessárias antes de considerar a migração integral concluída.
+- O dashboard da recepção/profissional e o portal da cliente permanecem no runtime legado nesta etapa, assim como agenda, financeiro, relatórios, Copilot e configurações.
