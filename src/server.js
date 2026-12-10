@@ -614,7 +614,7 @@ async function saveAppointment(session, data, id) {
     id: apptId
   };
 }
-const { dashboard, financialSummary } = createDashboardService({ db, monthBounds, priorMonth });
+const { dashboard, financialSummary } = createDashboardService({ db, monthBounds, priorMonth, localDate });
 const { report } = createReportsService({ db, dateText, localDate, fail, financialSummary });
 const { notifications } = createNotificationsService({ db, localDate });
 const { copilot, copilotHistory } = createCopilotService({ db, dashboard, localDate, monthBounds, OWNER, requireRole, requiredText });
