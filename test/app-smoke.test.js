@@ -176,7 +176,7 @@ test('a navegação principal é renderizada por um módulo React e respeita pá
   assert.match(navigation, /onClick=\{\(\) => onNavigate\(id\)\}/);
   assert.match(workspace, /createRoot\(target\)/);
   assert.match(workspace, /salaon:workspace-rendered/);
-  assert.match(workspace, /getNavigationSnapshot/);
+  assert.match(workspace, /getHeaderSnapshot/);
   assert.match(legacy, /<nav id="main-nav" class="main-nav" aria-label="Navegação principal"><\/nav>/);
   assert.doesNotMatch(legacy, /function navigationMarkup\(/);
   assert.match(legacy, /navigate\(page\)/);
