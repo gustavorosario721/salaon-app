@@ -5,7 +5,7 @@ O cenário fictício é criado exclusivamente por `database/seeds/demo.sql`, no 
 ## Preparar a conta proprietária
 
 1. Na cópia local do repositório, execute `node scripts/generate-demo-password-hash.js`.
-2. Digite uma senha forte com pelo menos 12 caracteres. A digitação não aparece no terminal.
+2. Digite uma senha forte com pelo menos 6 caracteres. A digitação não aparece no terminal.
 3. Copie o hash gerado e substitua `COLE_AQUI_O_HASH_PBKDF2_GERADO` pelo hash em `database/seeds/demo.sql`.
 4. Não faça commit do arquivo SQL depois de inserir o hash.
 
@@ -19,7 +19,7 @@ O utilitário local gera somente o hash PBKDF2 compatível com `src/auth.js`; n�
 
 O arquivo cria um salão separado chamado **SalaON Estúdio de Beleza (Demonstração)** e popula somente os registros vinculados a esse salão. Não altera nem remove dados de outros salões. Se o cenário já existir, a execução seguinte encerra sem duplicar registros.
 
-A conta criada é `dona@salaon.local`. Use a senha que você digitou ao gerar o hash. O primeiro acesso exige a troca da senha.
+A conta criada é `dona@salaon.local`. Use a senha que você digitou ao gerar o hash. O primeiro acesso exige a troca da senha. A senha inicial de demonstração pode ter 6 caracteres; a política normal do SalaON continua exigindo 12 caracteres para a nova senha.
 
 ## Conteúdo
 
