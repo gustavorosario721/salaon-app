@@ -1,3 +1,5 @@
+import React from 'react';
+
 export const core = () => window.SalaONLegacyCore;
 export const api = (...args) => core().api(...args);
 export const money = (value) => core().money(value);
@@ -16,7 +18,21 @@ export function greeting() {
   return hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
 }
 export function PageState({ loading, error, onRetry }) {
-  if (loading) return <div className="grid stats-grid" aria-live="polite">{[1,2,3,4].map((item) => <div className="skeleton" key={item} />)}</div>;
-  if (error) return <section className="panel"><h2>Não foi possível carregar</h2><p className="error-text">{error}</p><button className="button secondary" type="button" onClick={onRetry}>Tentar novamente</button></section>;
+  if (loading) {
+    return React.createElement(
+      'div',
+      { className: 'grid stats-grid', 'aria-live': 'polite' },
+      [1, 2, 3, 4].map((item) => React.createElement('div', { className: 'skeleton', key: item }))
+    );
+  }
+  if (error) {
+    return React.createElement(
+      'section',
+      { className: 'panel' },
+      React.createElement('h2', null, 'Não foi possível carregar'),
+      React.createElement('p', { className: 'error-text' }, error),
+      React.createElement('button', { className: 'button secondary', type: 'button', onClick: onRetry }, 'Tentar novamente')
+    );
+  }
   return null;
 }
