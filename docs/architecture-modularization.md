@@ -92,3 +92,20 @@ As alterações foram gravadas na branch de trabalho. O ambiente desta execuçã
 
 - Adicionados testes estruturais para a ordem de carregamento, registro dos módulos e delegação de ações.
 - O build de preview da Vercel será usado para validar a compilação do frontend. Testes Node e validação funcional de ponta a ponta ainda precisam ser executados em ambiente apropriado; o build isoladamente não comprova os fluxos de agenda e financeiro.
+
+
+## Etapa 4 — handlers de clientes, equipe, serviços, configurações e Copilot
+
+- Extraídos os handlers de clientes para `public/legacy/actions/clients.js`, incluindo cadastro, edição, desativação e histórico.
+- Extraídos os handlers de equipe para `public/legacy/actions/team.js`, incluindo cadastro, edição e desativação de profissionais.
+- Extraídos os handlers de catálogo para `public/legacy/actions/services.js`, incluindo cadastro, edição e arquivamento de serviços.
+- Extraídos os handlers de configurações e acessos para `public/legacy/actions/settings.js`, preservando horários, identidade da marca, canais, criação de usuários, redefinição de senha e desativação de acesso.
+- Extraída a ação de sugestões do Copilot para `public/legacy/actions/copilot.js`.
+- Os módulos são carregados depois do núcleo, agenda e financeiro, e antes do dispatcher principal. Cada módulo registra as ações que atende e recebe dependências pelo contexto explícito.
+- O dispatcher principal mantém somente ações globais e de relatórios que ainda não foram extraídas; os handlers dos domínios desta etapa foram removidos dele.
+- Não foram alterados endpoints, payloads, regras de negócio, autorização do backend, banco PostgreSQL, autenticação, CSS ou componentes visuais.
+
+### Validação da etapa 4
+
+- Adicionados testes estruturais para ordem de carregamento, registro dos módulos, ações extraídas e delegação do dispatcher.
+- Build e testes completos ainda precisam ser executados em ambiente com dependências instaladas; testes estruturais não substituem validação funcional de ponta a ponta.
