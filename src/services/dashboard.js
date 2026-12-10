@@ -1,6 +1,6 @@
 "use strict";
 
-function createDashboardService({ db, monthBounds, priorMonth }) {
+function createDashboardService({ db, monthBounds, priorMonth, localDate }) {
   async function financialSummary(salonId, start, end) {
     const r = await db.prepare("SELECT COALESCE(SUM(CASE WHEN type='income' THEN amount_cents ELSE 0 END),0) AS income,COALESCE(SUM(CASE WHEN type='expense' THEN amount_cents ELSE 0 END),0) AS expense,COUNT(*) AS n FROM financial_transactions WHERE salon_id=? AND status='paid' AND paid_date>=? AND paid_date<=?").get(salonId, start, end);
     return {
