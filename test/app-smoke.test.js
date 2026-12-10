@@ -140,3 +140,18 @@ test('serviços de domínio do backend são injetados no dispatcher HTTP', async
   assert.match(copilot, /return \{ copilot, copilotHistory \}/);
   assert.doesNotMatch(server, /async function (financialSummary|dashboard|report|notifications|insights|copilotHistory)\s*\(/);
 });
+
+
+test('senhas aceitam mínimo de seis caracteres e o botão Mostrar recebe o elemento clicado', async () => {
+  const root = path.resolve(__dirname, '..');
+  const app = await fs.readFile(path.join(root, 'public/app.js'), 'utf8');
+  const server = await fs.readFile(path.join(root, 'src/server.js'), 'utf8');
+  assert.match(app, /function togglePassword\(button\)\{button=button\.currentTarget\|\|button;/);
+  assert.match(app, /Use pelo menos 6 caracteres/);
+  assert.match(app, /minlength="6"/);
+  assert.match(app, /minlength:6/);
+  assert.doesNotMatch(app, /12 caracteres|minlength:?12/);
+  assert.match(server, /next\.length < 6/);
+  assert.match(server, /password\.length < 6/g);
+  assert.doesNotMatch(server, /length < 12|12 caracteres/);
+});
