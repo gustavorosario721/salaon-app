@@ -104,6 +104,23 @@ test('o runtime legado separa o núcleo compartilhado da composição da aplica�
   assert.ok(app.indexOf("loadScript('/legacy/core.js'") < app.indexOf("loadScript('/app.js'"));
 });
 
+test('dados demonstrativos são provisionados por SQL isolado, não por seed JavaScript ou frontend', async () => {
+  const root = path.resolve(__dirname, '..');
+  const sql = await fs.readFile(path.join(root, 'database/seeds/demo.sql'), 'utf8');
+  const app = await fs.readFile(path.join(root, 'public/app.js'), 'utf8');
+  const pkg = JSON.parse(await fs.readFile(path.join(root, 'package.json'), 'utf8'));
+  assert.match(sql, /BEGIN;/);
+  assert.match(sql, /SalaON Estúdio de Beleza \(Demonstração\)/);
+  assert.match(sql, /dona@salaon\.local/);
+  assert.match(sql, /must_change_password/);
+  assert.match(sql, /pbkdf2\\\$260000/);
+  assert.match(sql, /LOWER\(email\)/);
+  assert.doesNotMatch(sql, /DELETE FROM public\./i);
+  assert.ok(!pkg.scripts.seed);
+  assert.doesNotMatch(app, /Marina Oliveira|Lívia Costa|Rafaela Almeida|Camila Nascimento|Joana Santos|dona@salaon\.local/);
+  await assert.rejects(fs.access(path.join(root, 'scripts/seed.js')));
+});
+
 test('serviços de domínio do backend são injetados no dispatcher HTTP', async () => {
   const root = path.resolve(__dirname, '..');
   const server = await fs.readFile(path.join(root, 'src/server.js'), 'utf8');
