@@ -287,3 +287,14 @@ test('dashboard, clientes, serviços e equipe têm telas React com ponte tempor�
   assert.match(pages.TeamPage, /data-action="pay-commission"/);
   assert.match(pages.DashboardPage, /api\('\/api\/dashboard\?month=/);
 });
+
+test('alerta de contexto do dashboard respeita as três colunas definidas no CSS', async () => {
+  const root = path.resolve(__dirname, '..');
+  const dashboard = await fs.readFile(path.join(root, 'frontend/src/modules/pages/DashboardPage.jsx'), 'utf8');
+  const css = await fs.readFile(path.join(root, 'public/styles.css'), 'utf8');
+  assert.match(dashboard, /className="nudge-icon" aria-hidden="true"/);
+  assert.match(dashboard, /className="nudge-action"/);
+  assert.match(css, /\.dashboard-nudge\{display:grid;grid-template-columns:30px minmax\(0,1fr\) auto/);
+  assert.match(css, /\.nudge-icon\{display:grid;place-items:center/);
+  assert.match(css, /@media\(max-width:520px\)\{\.dashboard-nudge\{grid-template-columns:28px minmax\(0,1fr\)/);
+});
