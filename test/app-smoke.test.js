@@ -257,3 +257,34 @@ test('handlers de clientes, equipe, serviços, configurações e Copilot são m�
   }
   assert.match(legacy, /dateBR,esc,applyBrandColor/);
 });
+
+
+test('dashboard, clientes, serviços e equipe têm telas React com ponte temporária para ações legadas', async () => {
+  const root = path.resolve(__dirname, '..');
+  const workspace = await fs.readFile(path.join(root, 'frontend/src/app/LegacyWorkspace.jsx'), 'utf8');
+  const legacy = await fs.readFile(path.join(root, 'public/app.js'), 'utf8');
+  const pages = {
+    DashboardPage: await fs.readFile(path.join(root, 'frontend/src/modules/pages/DashboardPage.jsx'), 'utf8'),
+    ClientsPage: await fs.readFile(path.join(root, 'frontend/src/modules/pages/ClientsPage.jsx'), 'utf8'),
+    ServicesPage: await fs.readFile(path.join(root, 'frontend/src/modules/pages/ServicesPage.jsx'), 'utf8'),
+    TeamPage: await fs.readFile(path.join(root, 'frontend/src/modules/pages/TeamPage.jsx'), 'utf8')
+  };
+  for (const [name, source] of Object.entries(pages)) {
+    assert.match(source, /useEffect/);
+    assert.match(source, /api\(/);
+    assert.match(source, /data-action=/);
+    assert.match(workspace, new RegExp(name));
+  }
+  assert.match(legacy, /role==='owner'\?\['dashboard','clients','team','services'\]/);
+  assert.match(legacy, /role==='reception'\?\['clients','team','services'\]/);
+  assert.match(legacy, /salaon:react-page/);
+  assert.match(legacy, /salaon:legacy-page/);
+  assert.match(legacy, /bindPageActions,navigate/);
+  assert.match(workspace, /createRoot\(target\)/);
+  assert.match(workspace, /bridge\.bindPageActions\(target\)/);
+  assert.match(workspace, /pageRoot\?\.unmount/);
+  assert.match(pages.ClientsPage, /data-action="client-history"/);
+  assert.match(pages.ServicesPage, /data-action="edit-service"/);
+  assert.match(pages.TeamPage, /data-action="pay-commission"/);
+  assert.match(pages.DashboardPage, /api\('\/api\/dashboard\?month=/);
+});
