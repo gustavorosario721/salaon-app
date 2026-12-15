@@ -19,11 +19,11 @@ O utilitário local gera somente o hash PBKDF2 compatível com `src/auth.js`; n�
 
 O arquivo cria um salão separado chamado **SalaON Estúdio de Beleza (Demonstração)** e popula somente os registros vinculados a esse salão. Não altera nem remove dados de outros salões. Se o cenário já existir, a execução seguinte encerra sem duplicar registros.
 
-A conta criada é `dona@salaon.local`. Use a senha que você digitou ao gerar o hash. O primeiro acesso exige a troca da senha; a senha inicial e a nova senha devem ter pelo menos 6 caracteres.
+A conta criada é `dona@salaon.local`. Use a senha que você digitou ao gerar o hash. O primeiro acesso exige a troca da senha. A senha inicial de demonstração pode ter 6 caracteres; a política normal do SalaON continua exigindo 12 caracteres para a nova senha.
 
 ## Conteúdo
 
-- 1 salão demonstrativo e 1 conta proprietária (`dona@salaon.local`);
+- 1 salão demonstrativo e 1 conta proprietária;
 - 2 profissionais e 3 clientes fictícios;
 - 29 serviços e 7 categorias financeiras;
 - 6 formas de pagamento (a opção Manual fica inativa);
@@ -31,5 +31,3 @@ A conta criada é `dona@salaon.local`. Use a senha que você digitou ao gerar o 
 - 10 lançamentos financeiros e 5 comissões.
 
 **Importante:** use este cenário somente para demonstração. Não reutilize dados ou credenciais fictícias em um salão real.
-
-O seed não cria contas de acesso para as profissionais nem para as clientes. A dona pode criar acessos de equipe em **Configurações → Acessos e papéis**. O fluxo de criação de conta de cliente não está disponível nesta versão.

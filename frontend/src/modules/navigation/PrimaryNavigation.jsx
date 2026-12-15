@@ -22,7 +22,6 @@ export function PrimaryNavigation({ pages, currentPage, onNavigate }) {
               className={`nav-link ${currentPage === id ? 'active' : ''}`}
               data-page={id}
               aria-label={label}
-              title={label}
               aria-current={currentPage === id ? 'page' : undefined}
               type="button"
               key={id}

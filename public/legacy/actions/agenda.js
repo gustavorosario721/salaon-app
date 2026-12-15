@@ -1,7 +1,7 @@
 /* Handlers do domínio agenda; a lógica foi extraída sem alterar seus fluxos. */
 (function registerAgendaActions(global) {
   'use strict';
-  const supportedActions = new Set(["client-booking-open","client-booking-cancel","client-booking-category","client-booking-service","client-booking-professional","client-booking-time","client-booking-payment","client-pix-open","client-card-add","client-card-default","client-card-delete","client-booking-back","client-booking-submit","new-appointment","new-block","edit-appointment","agenda-mode","agenda-day","agenda-month-shift","appointment-status","receive-appointment"]);
+  const supportedActions = new Set(["client-booking-open","client-booking-cancel","client-booking-category","client-booking-service","client-booking-professional","client-booking-time","client-booking-payment","client-pix-open","client-card-add","client-card-delete","client-booking-back","client-booking-submit","new-appointment","new-block","edit-appointment","agenda-mode","agenda-day","agenda-month-shift","appointment-status","receive-appointment"]);
   async function handle(action, context) {
     const {
       state, b, id, api, loadPage, toast, openForm, openStatic,
@@ -26,8 +26,6 @@
     if(action==='client-pix-open'){const payment=await api('/api/client/appointments/'+id+'/pix',{method:'POST',body:{}});openPixPayment(payment,{id,total_cents:Number(b.dataset.totalCents||payment.amount_cents||0)});return;}
 
     if(action==='client-card-add'){const profile=await api('/api/client/payment-profile');openMercadoPagoCardForm(profile);return;}
-
-    if(action==='client-card-default'){await api('/api/client/cards/'+id+'/default',{method:'POST',body:{}});toast('Cartão padrão atualizado.');await loadPage();return;}
 
     if(action==='client-card-delete'){if(!confirm('Remover este cartão salvo da sua carteira?'))return;await api('/api/client/cards/'+id,{method:'DELETE',body:{}});toast('Cartão removido.');await loadPage();return;}
 

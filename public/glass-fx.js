@@ -6,40 +6,29 @@
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
 
-  var SURFACE = '.glass-card,.panel,.stat-card,.dashboard-kpi,.pulse-panel,.radar-panel,.agenda-live-panel,.staff-board-section,.client-next-panel,.client-history-panel,.dashboard-nudge,.local-demo-access,.live-appointment,.staff-appointment,.client-appointment-card,.wallet-card-row,.demo-profile,.result-hero,.client-hero,.topbar,.modal';
-  var TILT = '.dashboard-kpi,.stat-card,.demo-profile,.client-appointment-card,.wallet-card-row';
-  var RIPPLE = '.button,.nav-link,.demo-profile,.wallet-card-row,.notification-button,.profile-trigger';
+  // Refração real do vidro só onde o navegador aceita url() em backdrop-filter (Chromium).
+  try {
+    if (window.chrome && window.CSS && CSS.supports('backdrop-filter', 'url(#a)')) doc.classList.add('fx-refract');
+  } catch (_) {}
+
+  var SURFACE = '.glass-card,.panel,.stat-card,.dashboard-kpi,.pulse-panel,.radar-panel,.agenda-live-panel,.staff-board-section,.client-next-panel,.client-history-panel,.dashboard-nudge,.local-demo-access,.live-appointment,.staff-appointment,.client-appointment-card,.demo-profile,.result-hero,.client-hero,.topbar,.modal';
+  var TILT = '.dashboard-kpi,.stat-card,.demo-profile,.client-appointment-card';
+  var RIPPLE = '.button,.nav-link,.demo-profile,.notification-button,.profile-trigger';
   var REVEAL = '.page-head,.dash-welcome,.dashboard-nudge,.result-hero,.client-hero,.dashboard-kpi,.stat-card,.panel,.pulse-panel,.radar-panel,.agenda-live-panel,.staff-board-section,.client-next-panel,.client-history-panel,.table-wrap,.agenda-month-grid,.local-demo-access,.login-art,.login-panel';
 
   /* ---------- Luz que acompanha o cursor ---------- */
   var cursorLight = document.querySelector('.cursor-light');
-  var tx = 0.5, ty = 0.3, cx = 0.5, cy = 0.3, raf = 0, activeSurface = null, latestEvent = null;
+  var tx = 0.5, ty = 0.3, cx = 0.5, cy = 0.3, raf = 0, activeSurface = null;
 
   function frame() {
     raf = 0;
     cx += (tx - cx) * 0.14;
     cy += (ty - cy) * 0.14;
+    doc.style.setProperty('--gx', ((cx - 0.5) * 2).toFixed(3));
+    doc.style.setProperty('--gy', ((cy - 0.5) * 2).toFixed(3));
+    // A luz vem do cursor: o aro especular gira levemente em direção a ele.
     doc.style.setProperty('--rim-from', (((cx - 0.5) * 70) + ((cy - 0.5) * 30)).toFixed(1) + 'deg');
     if (cursorLight) cursorLight.style.transform = 'translate3d(' + (cx * innerWidth).toFixed(1) + 'px,' + (cy * innerHeight).toFixed(1) + 'px,0)';
-    if (latestEvent) {
-      var e = latestEvent;
-      latestEvent = null;
-      var target = e.target && e.target.closest ? e.target.closest(SURFACE) : null;
-      if (activeSurface && activeSurface !== target) resetTilt(activeSurface);
-      activeSurface = target;
-      if (target) {
-        var r = target.getBoundingClientRect();
-        var x = e.clientX - r.left, y = e.clientY - r.top;
-        target.style.setProperty('--mx', x.toFixed(0) + 'px');
-        target.style.setProperty('--my', y.toFixed(0) + 'px');
-        var tiltEl = target.matches(TILT) ? target : null;
-        if (tiltEl) {
-          var max = r.width > 260 ? 3 : 5;
-          tiltEl.style.setProperty('--ry', (((x / r.width) - 0.5) * max * 2).toFixed(2) + 'deg');
-          tiltEl.style.setProperty('--rx', ((0.5 - (y / r.height)) * max * 2).toFixed(2) + 'deg');
-        }
-      }
-    }
     if (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) raf = requestAnimationFrame(frame);
   }
   function schedule() { if (!raf) raf = requestAnimationFrame(frame); }
@@ -55,8 +44,21 @@
     doc.classList.add('fx-pointer');
     tx = e.clientX / innerWidth;
     ty = e.clientY / innerHeight;
-    latestEvent = e;
     schedule();
+    var target = e.target && e.target.closest ? e.target.closest(SURFACE) : null;
+    if (activeSurface && activeSurface !== target) resetTilt(activeSurface);
+    activeSurface = target;
+    if (!target) return;
+    var r = target.getBoundingClientRect();
+    var x = e.clientX - r.left, y = e.clientY - r.top;
+    target.style.setProperty('--mx', x.toFixed(0) + 'px');
+    target.style.setProperty('--my', y.toFixed(0) + 'px');
+    var tiltEl = target.matches(TILT) ? target : null;
+    if (tiltEl) {
+      var max = r.width > 260 ? 3 : 5;
+      tiltEl.style.setProperty('--ry', (((x / r.width) - 0.5) * max * 2).toFixed(2) + 'deg');
+      tiltEl.style.setProperty('--rx', ((0.5 - (y / r.height)) * max * 2).toFixed(2) + 'deg');
+    }
   }
   if (finePointer.matches) {
     document.addEventListener('pointermove', onMove, { passive: true });

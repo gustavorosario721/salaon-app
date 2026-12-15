@@ -15,11 +15,9 @@ Sistema de gestão para salão de beleza. Esta versão inicia a migração gradu
 2. Abra o SQL Editor do projeto.
 3. Execute o conteúdo completo de `database/schema.sql` uma única vez em um banco vazio.
 4. Configure `DATABASE_URL` no ambiente do backend. A aplicação não cria nem altera tabelas automaticamente.
-5. Para dados de demonstração, siga `database/seeds/README.md`. A carga é executada manualmente no SQL Editor do Supabase; este projeto não possui o comando `npm run seed`. O seed cria somente o acesso da dona, além de registros fictícios de profissionais e clientes. Ele não cria logins para funcionárias ou clientes.
+5. Se desejar dados iniciais, configure `SALAON_DEMO_PASSWORD` com pelo menos 12 caracteres e execute `npm run seed` uma única vez.
 
 `database/schema.sql` é o schema consolidado final derivado da aplicação sequencial das seis migrations PostgreSQL existentes no ZIP original, acrescido da tabela `auth_identities` para associação futura de identidades OAuth2/OIDC. Não há histórico de migrations nem executor automático nesta versão.
-
-Para bancos já criados, execute manualmente `database/migrations/2026-12-15-client-card-default.sql` uma vez para habilitar a escolha do cartão padrão e salvar os avatares no perfil. Bancos novos já recebem essas estruturas pelo schema consolidado.
 
 ## OAuth2/OIDC futuro
 

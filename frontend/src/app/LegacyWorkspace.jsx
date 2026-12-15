@@ -44,7 +44,6 @@ export function LegacyWorkspace({ session }) {
           onThemeChange={(preference) => bridge.setTheme(preference)}
           onNotifications={() => bridge.showNotifications()}
           onProfile={() => bridge.showProfile()}
-          onAvatarEdit={() => window.dispatchEvent(new CustomEvent('salaon:avatar-edit'))}
           onLogout={() => bridge.logout()}
         />,
       );
