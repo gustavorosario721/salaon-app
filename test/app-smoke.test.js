@@ -13,7 +13,7 @@ test('Bricolage Grotesque é a tipografia principal do produto', async () => {
   assert.match(html, /fonts\.googleapis\.com\/css2\?family=Bricolage\+Grotesque/);
   assert.match(html, /src=\"\/src\/main\.jsx\"/);
   const app = await fs.readFile(path.join(root, 'public/app.js'), 'utf8');
-  assert.match(app, /brand-name brand-wordmark-text/);
+  assert.match(app, /brand-logo-mobile/);
   assert.doesNotMatch(app, /brand-wordmark-frame mobile-wordmark/);
   assert.match(css, /--font-ui:\s*"Bricolage Grotesque"/);
   assert.match(css, /--font-editorial:\s*"Bricolage Grotesque"/);

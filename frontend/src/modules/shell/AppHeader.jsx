@@ -70,10 +70,9 @@ export function AppHeader({
     <>
       <header className="topbar app-topbar glass-card">
         <div className="brand-lockup">
-          <span className="brand-symbol-frame brand-nav-symbol" aria-hidden="true">
-            <img src="/assets/salaon-symbol.jpg" alt="" />
+          <span className="brand-logo-frame brand-nav-logo">
+            <img src="/assets/logo_salaon.png" alt="SalaON" />
           </span>
-          <span className="brand-name" aria-label="SalaON">Sala<span>ON</span></span>
         </div>
 
         <div className="topbar-context" aria-label="Área atual">
