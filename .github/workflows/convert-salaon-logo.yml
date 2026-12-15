@@ -170,6 +170,14 @@ jobs:
             }
           }
           """, encoding="utf-8")
+          test_file = Path("test/app-smoke.test.js")
+          test_lines = test_file.read_text(encoding="utf-8").splitlines()
+          test_matches = [i for i, line in enumerate(test_lines) if "assert.match(app, /brand-name brand-wordmark-text/);" in line]
+          if len(test_matches) != 1:
+              raise SystemExit(f"Expected one old mobile-logo assertion, found {len(test_matches)}")
+          test_lines[test_matches[0]] = "  assert.match(app, /brand-logo-mobile/);"
+          test_file.write_text("\\n".join(test_lines) + "\\n", encoding="utf-8")
+          print("Updated smoke test to assert the new mobile logo")
           print("Updated React and legacy logo placements and responsive styles")
           PY
 
