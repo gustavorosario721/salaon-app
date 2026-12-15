@@ -1150,9 +1150,9 @@ html[data-theme="dark"] .avatar-style-option{background:rgba(255,255,255,.06);co
 /* SalaON layout: translate the reference's floating rail and deep glass scene
    into the existing role based workspace. */
 #main-header{display:contents}
-.app-shell.ready{margin-left:82px}
+.app-shell.ready{margin-left:96px}
 .app-shell.ready #page-content{
-  min-height:calc(100svh - 154px);padding:clamp(20px,2.6vw,38px);border:1px solid rgba(255,255,255,.42);border-radius:30px;
+  min-height:calc(100svh - 128px);padding:clamp(20px,2.4vw,36px);border:1px solid rgba(255,255,255,.42);border-radius:30px;
   background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.032) 58%,rgba(167,139,250,.028));
   box-shadow:0 32px 88px rgba(47,27,72,.13),inset 0 1px 0 rgba(255,255,255,.58),inset 0 -1px 0 rgba(112,80,145,.045);
   -webkit-backdrop-filter:blur(7px) saturate(185%);backdrop-filter:blur(7px) saturate(185%);
@@ -1183,7 +1183,7 @@ html[data-theme="dark"] .avatar-style-option{background:rgba(255,255,255,.06);co
 .app-topbar .theme-choice[aria-pressed="true"]{border-color:rgba(124,58,237,.28);background:linear-gradient(145deg,rgba(255,255,255,.56),rgba(194,164,230,.30));color:#5b2e91;box-shadow:inset 0 1px 0 rgba(255,255,255,.88),inset 0 -5px 12px -10px rgba(105,65,151,.28),0 5px 16px rgba(64,39,91,.09)}
 .app-topbar .menu-toggle{display:none}
 .app-sidebar{
-  position:fixed;z-index:24;left:max(14px,calc((100vw - 1540px)/2 + 18px));top:50%;
+  position:fixed;z-index:24;left:12px;top:50%;
   display:flex;flex-direction:column;width:68px;max-height:min(82dvh,720px);padding:11px 8px;
   transform:translateY(-50%);border-color:rgba(255,255,255,.46);border-radius:999px;
   background:linear-gradient(155deg,rgba(255,255,255,.135),rgba(255,255,255,.035) 58%,rgba(167,139,250,.055));
@@ -1429,7 +1429,7 @@ html[data-theme="dark"] :is(.attention-item,.appointment-mini,.detail-card,.noti
 @media(max-width:390px){.app-topbar .logout-button{min-width:30px;padding-inline:5px;font-size:0}.app-topbar .logout-button::before{content:"↗";font-size:14px}.app-topbar .theme-choice{min-width:24px;padding-inline:3px}.app-topbar{gap:5px}}
 
 @media(max-width:1220px) and (min-width:761px){
-  .app-shell.ready{margin-left:82px}
+  .app-shell.ready{margin-left:96px}
   .app-sidebar{width:62px;padding:9px 6px;border-radius:22px}
   .app-sidebar .nav-group-title,.app-sidebar .nav-link .nav-label,.app-sidebar .sidebar-footnote{display:none}
   .app-sidebar .nav-cluster{gap:5px}
