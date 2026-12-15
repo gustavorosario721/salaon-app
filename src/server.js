@@ -746,6 +746,34 @@ async function handle(req, res, url) {
     },
     csrf: session.csrf_token
   });
+  if (p === "/api/profile/avatar" && method === "GET") {
+    const stored = await db.prepare("SELECT avatar_json FROM user_avatars WHERE user_id=? AND salon_id=?").get(session.id, session.salon_id);
+    let avatar = stored && stored.avatar_json || null;
+    if (typeof avatar === "string") {
+      try { avatar = JSON.parse(avatar); } catch { avatar = null; }
+    }
+    return json(res, 200, { avatar });
+  }
+  if (p === "/api/profile/avatar" && method === "PUT") {
+    csrf(req, session);
+    const d = await body(req);
+    const options = {
+      skin: ["#f4d4bf", "#e5b694", "#c98562", "#935b46", "#5e3b32"],
+      hair: ["#2a2028", "#5b3a2d", "#8c5a32", "#c18a4d", "#72517d"],
+      hairStyle: ["curto", "longo", "cacheado"],
+      outfit: ["#7c3aed", "#a78bfa", "#553477", "#d6c3f4"]
+    };
+    const avatar = {};
+    for (const [key, values] of Object.entries(options)) {
+      const value = requiredText(d[key], "Avatar", 20);
+      if (!values.includes(value)) fail(400, "Uma opção do avatar não é válida.");
+      avatar[key] = value;
+    }
+    if (typeof d.glasses !== "boolean") fail(400, "Escolha se o avatar usa óculos.");
+    avatar.glasses = d.glasses;
+    await db.prepare("INSERT INTO user_avatars(user_id,salon_id,avatar_json) VALUES(?,?,?::jsonb) ON CONFLICT(user_id) DO UPDATE SET salon_id=EXCLUDED.salon_id,avatar_json=EXCLUDED.avatar_json,updated_at=NOW()").run(session.id, session.salon_id, JSON.stringify(avatar));
+    return json(res, 200, { ok: true, avatar });
+  }
   if (p === "/api/auth/change-password" && method === "POST") {
     csrf(req, session);
     const data = await body(req),
@@ -826,7 +854,7 @@ async function handle(req, res, url) {
   if (p === "/api/client/payment-profile" && method === "GET") {
     const client = await requireClient(session);
     const profile = await db.prepare("SELECT provider_customer_id FROM client_payment_profiles WHERE salon_id=? AND client_id=?").get(session.salon_id, client.id);
-    const cards = await db.prepare("SELECT id,brand,last_four,expiration_month,expiration_year,payment_method_id FROM client_saved_cards WHERE salon_id=? AND client_id=? ORDER BY created_at DESC,id DESC").all(session.salon_id, client.id);
+    const cards = await db.prepare("SELECT id,brand,last_four,expiration_month,expiration_year,payment_method_id,is_default FROM client_saved_cards WHERE salon_id=? AND client_id=? ORDER BY is_default DESC,created_at DESC,id DESC").all(session.salon_id, client.id);
     return json(res, 200, {
       configured: mercadoPagoConfigured(),
       public_key: mercadoPagoConfigured() ? process.env.MERCADOPAGO_PUBLIC_KEY : "",
@@ -867,20 +895,53 @@ async function handle(req, res, url) {
     const brand = String(card.payment_method && (card.payment_method.name || card.payment_method.id) || card.issuer && card.issuer.name || "Cartão").slice(0, 40);
     const lastFour = String(card.last_four_digits || card.last_four || "").replace(/\D/g, "").slice(-4);
     if (!lastFour) fail(502, "O provedor não confirmou os quatro últimos dígitos do cartão.");
-    const inserted = await db.prepare("INSERT INTO client_saved_cards(salon_id,client_id,provider_card_id,brand,last_four,expiration_month,expiration_year,payment_method_id) VALUES(?,?,?,?,?,?,?,?)").run(session.salon_id, client.id, String(card.id), brand, lastFour, card.expiration_month == null ? null : String(card.expiration_month), card.expiration_year == null ? null : String(card.expiration_year), String(data.payment_method_id || card.payment_method && card.payment_method.id || "").slice(0, 60));
-    await audit(session, "saved", "client_payment_card", Number(inserted.lastInsertRowid), { last_four: lastFour, brand });
-    return json(res, 201, { ok: true, card: { id: Number(inserted.lastInsertRowid), brand, last_four: lastFour } });
+    await db.exec("BEGIN");
+    let inserted;
+    let isDefault = false;
+    try {
+      const existingCard = await db.prepare("SELECT id FROM client_saved_cards WHERE salon_id=? AND client_id=? LIMIT 1").get(session.salon_id, client.id);
+      isDefault = !existingCard;
+      inserted = await db.prepare("INSERT INTO client_saved_cards(salon_id,client_id,provider_card_id,brand,last_four,expiration_month,expiration_year,payment_method_id,is_default) VALUES(?,?,?,?,?,?,?,?,?)").run(session.salon_id, client.id, String(card.id), brand, lastFour, card.expiration_month == null ? null : String(card.expiration_month), card.expiration_year == null ? null : String(card.expiration_year), String(data.payment_method_id || card.payment_method && card.payment_method.id || "").slice(0, 60), isDefault);
+      await db.exec("COMMIT");
+    } catch (error) {
+      await db.exec("ROLLBACK");
+      throw error;
+    }
+    await audit(session, "saved", "client_payment_card", Number(inserted.lastInsertRowid), { last_four: lastFour, brand, is_default: isDefault });
+    return json(res, 201, { ok: true, card: { id: Number(inserted.lastInsertRowid), brand, last_four: lastFour, is_default: isDefault } });
+  }
+  m = p.match(/^\/api\/client\/cards\/(\d+)\/default$/);
+  if (m && method === "POST") {
+    const client = await requireClient(session);
+    const cardId = integer(m[1], "Cartão", 1, 2147483647);
+    const card = await db.prepare("SELECT id FROM client_saved_cards WHERE id=? AND salon_id=? AND client_id=?").get(cardId, session.salon_id, client.id);
+    if (!card) fail(404, "Este cartão não está na sua carteira.");
+    await db.exec("BEGIN");
+    try {
+      await db.prepare("UPDATE client_saved_cards SET is_default=FALSE WHERE salon_id=? AND client_id=?").run(session.salon_id, client.id);
+      await db.prepare("UPDATE client_saved_cards SET is_default=TRUE WHERE id=? AND salon_id=? AND client_id=?").run(cardId, session.salon_id, client.id);
+      await db.exec("COMMIT");
+    } catch (error) {
+      await db.exec("ROLLBACK");
+      throw error;
+    }
+    await audit(session, "updated", "client_default_payment_card", cardId, {});
+    return json(res, 200, { ok: true, card_id: cardId });
   }
   m = p.match(/^\/api\/client\/cards\/(\d+)$/);
   if (m && method === "DELETE") {
     const client = await requireClient(session);
     const cardId = integer(m[1], "Cartão", 1, 2147483647);
-    const card = await db.prepare("SELECT provider_card_id,last_four,brand FROM client_saved_cards WHERE id=? AND salon_id=? AND client_id=?").get(cardId, session.salon_id, client.id);
+    const card = await db.prepare("SELECT provider_card_id,last_four,brand,is_default FROM client_saved_cards WHERE id=? AND salon_id=? AND client_id=?").get(cardId, session.salon_id, client.id);
     if (!card) fail(404, "Este cartão não está na sua carteira.");
     const profile = await db.prepare("SELECT provider_customer_id FROM client_payment_profiles WHERE salon_id=? AND client_id=?").get(session.salon_id, client.id);
     if (!profile) fail(404, "A carteira de pagamentos não foi localizada.");
     await mercadoPagoRequest("/v1/customers/" + encodeURIComponent(profile.provider_customer_id) + "/cards/" + encodeURIComponent(card.provider_card_id), { method: "DELETE" });
     await db.prepare("DELETE FROM client_saved_cards WHERE id=? AND salon_id=? AND client_id=?").run(cardId, session.salon_id, client.id);
+    if (card.is_default) {
+      const fallback = await db.prepare("SELECT id FROM client_saved_cards WHERE salon_id=? AND client_id=? ORDER BY created_at DESC,id DESC LIMIT 1").get(session.salon_id, client.id);
+      if (fallback) await db.prepare("UPDATE client_saved_cards SET is_default=TRUE WHERE id=? AND salon_id=? AND client_id=?").run(fallback.id, session.salon_id, client.id);
+    }
     await audit(session, "deleted", "client_payment_card", cardId, { last_four: card.last_four, brand: card.brand });
     return json(res, 200, { ok: true });
   }
@@ -1293,7 +1354,7 @@ async function handle(req, res, url) {
       };
     }
     const bookingEnabled = d.booking_enabled === undefined ? true : Boolean(d.booking_enabled);
-    const brandColor = ["violet", "emerald", "rose", "blue", "amber", "teal"].includes(d.brand_color) ? d.brand_color : "violet";
+    const brandColor = ["violet", "lavender", "plum"].includes(d.brand_color) ? d.brand_color : "violet";
     const whatsappPhone = optionalText(d.whatsapp_phone, 24).replace(/\D/g, "");
     if (whatsappPhone && (whatsappPhone.length < 10 || whatsappPhone.length > 13)) fail(400, "Informe o WhatsApp com DDD e, se necessário, código do país.");
     const instagramUrl = safeInstagramUrl(d.instagram_url);
