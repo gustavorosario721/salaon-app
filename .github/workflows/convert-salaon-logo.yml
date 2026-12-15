@@ -69,43 +69,31 @@ jobs:
         run: |
           python - <<'PY'
           from pathlib import Path
+          import re
 
-          def replace_exact(path, old, new, minimum=1):
-              file_path = Path(path)
-              content = file_path.read_text(encoding="utf-8")
-              count = content.count(old)
-              if count < minimum:
-                  raise SystemExit(f"Expected at least {minimum} occurrence(s) in {path}; found {count}")
-              file_path.write_text(content.replace(old, new), encoding="utf-8")
-              print(f"{path}: replaced {count} occurrence(s)")
+          header = Path("frontend/src/modules/shell/AppHeader.jsx")
+          content = header.read_text(encoding="utf-8")
+          pattern = r'<span className="brand-symbol-frame brand-nav-symbol" aria-hidden="true">\\s*<img src="/assets/salaon-symbol\\.jpg" alt="" />\\s*</span>\\s*<span className="brand-name" aria-label="SalaON">Sala<span>ON</span></span>'
+          content, count = re.subn(pattern, '<span className="brand-logo-frame brand-nav-logo"><img src="/assets/logo_salaon.png" alt="SalaON" /></span>', content)
+          if count != 1:
+              raise SystemExit(f"AppHeader logo block: expected 1 replacement, got {count}")
+          header.write_text(content, encoding="utf-8")
 
-          replace_exact(
-              "frontend/src/modules/shell/AppHeader.jsx",
-              '''<span className="brand-symbol-frame brand-nav-symbol" aria-hidden="true">
-                      <img src="/assets/salaon-symbol.jpg" alt="" />
-                    </span>
-                    <span className="brand-name" aria-label="SalaON">Sala<span>ON</span></span>''',
-              '''<span className="brand-logo-frame brand-nav-logo">
-                      <img src="/assets/logo_salaon.png" alt="SalaON" />
-                    </span>'''
+          auth = Path("frontend/src/modules/auth/AuthPage.jsx")
+          content = auth.read_text(encoding="utf-8")
+          content, hero_count = re.subn(
+              r'<span className="brand-symbol-frame">\\s*<img src="/assets/salaon-symbol\\.jpg" alt="Logo SalaON" />\\s*</span>',
+              '<span className="brand-logo-hero"><img src="/assets/logo_salaon.png" alt="SalaON" /></span>',
+              content
           )
-
-          replace_exact(
-              "frontend/src/modules/auth/AuthPage.jsx",
-              '''<span className="brand-symbol-frame">
-                  <img src="/assets/salaon-symbol.jpg" alt="Logo SalaON" />
-                </span>''',
-              '''<span className="brand-logo-hero">
-                  <img src="/assets/logo_salaon.png" alt="SalaON" />
-                </span>'''
+          content, mobile_count = re.subn(
+              r'<span className="brand-symbol-frame small"><img src="/assets/salaon-symbol\\.jpg" alt="" /></span>\\s*<span className="brand-name brand-wordmark-text" aria-label="SalaON">Sala<span>ON</span></span>',
+              '<span className="brand-logo-mobile"><img src="/assets/logo_salaon.png" alt="SalaON" /></span>',
+              content
           )
-
-          replace_exact(
-              "frontend/src/modules/auth/AuthPage.jsx",
-              '''<span className="brand-symbol-frame small"><img src="/assets/salaon-symbol.jpg" alt="" /></span>
-                  <span className="brand-name brand-wordmark-text" aria-label="SalaON">Sala<span>ON</span></span>''',
-              '''<span className="brand-logo-mobile"><img src="/assets/logo_salaon.png" alt="SalaON" /></span>'''
-          )
+          if hero_count != 1 or mobile_count != 1:
+              raise SystemExit(f"AuthPage logo blocks: hero={hero_count}, mobile={mobile_count}")
+          auth.write_text(content, encoding="utf-8")
 
           legacy = Path("public/app.js")
           content = legacy.read_text(encoding="utf-8")
@@ -115,11 +103,11 @@ jobs:
           mobile_new = '<span class="brand-logo-mobile"><img src="/assets/logo_salaon.png" alt="SalaON"></span>'
           hero_count = content.count(hero_old)
           mobile_count = content.count(mobile_old)
-          if hero_count < 1 or mobile_count < 1:
+          if hero_count != 2 or mobile_count != 2:
               raise SystemExit(f"Legacy markup mismatch: hero={hero_count}, mobile={mobile_count}")
           content = content.replace(hero_old, hero_new).replace(mobile_old, mobile_new)
           legacy.write_text(content, encoding="utf-8")
-          print(f"public/app.js: hero={hero_count}, mobile={mobile_count}")
+          print(f"Logo placements updated: header=1, auth hero={hero_count}, auth mobile={mobile_count}, legacy hero={hero_count}, legacy mobile={mobile_count}")
 
           styles = Path("public/styles.css")
           styles.write_text(styles.read_text(encoding="utf-8") + """
@@ -189,7 +177,7 @@ jobs:
             }
           }
           """, encoding="utf-8")
-          print("public/styles.css: appended responsive logo styles")
+          print("Responsive logo styles appended")
           PY
 
       - name: Register PNG favicon
