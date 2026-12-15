@@ -25,7 +25,7 @@ body{font-family:var(--font-ui);color:var(--ink);background:radial-gradient(elli
 .ambient-one{width:34vw;height:34vw;top:-18vw;right:-15vw;background:radial-gradient(circle,rgba(177,145,194,.22),transparent 70%)}
 .ambient-two{width:32vw;height:32vw;left:-20vw;bottom:-18vw;background:radial-gradient(circle,rgba(222,194,150,.2),transparent 72%)}
 .app-root{width:min(1540px,100%);padding:18px clamp(14px,2.8vw,40px) 54px}
-.app-shell.ready{display:block;animation:surface-in .35s ease-out both}
+.app-shell.ready{display:block;animation:surface-in .35s ease-out backwards}
 .glass-card,.panel,.stat-card,.staff-board-section{border:1px solid rgba(255,255,255,.86);background:var(--glass);box-shadow:var(--shadow);backdrop-filter:blur(22px) saturate(1.16);-webkit-backdrop-filter:blur(22px) saturate(1.16)}
 .topbar{position:sticky;top:10px;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(12px,2vw,28px);padding:10px 14px;border:1px solid rgba(255,255,255,.18);border-radius:22px;background:linear-gradient(115deg,rgba(49,32,59,.96),rgba(68,43,78,.94) 62%,rgba(84,57,93,.92));box-shadow:0 16px 42px rgba(42,28,49,.22),inset 0 1px 0 rgba(255,255,255,.12);color:white;backdrop-filter:blur(24px) saturate(1.25);-webkit-backdrop-filter:blur(24px) saturate(1.25)}
 .brand-lockup{display:flex;align-items:center;gap:11px;min-width:max-content}
