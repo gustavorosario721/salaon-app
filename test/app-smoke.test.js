@@ -316,3 +316,24 @@ test('seletor do mês do dashboard mantém os meses seguintes ao período seleci
   assert.doesNotMatch(dashboard, /selected\.split\('-'\)/);
   assert.match(dashboard, /monthOptions\(\)/);
 });
+
+test('ambiente espacial Glass mantém parallax, objetos ópticos e fallback acessível', async () => {
+  const root = path.resolve(__dirname, '..');
+  const scene = await fs.readFile(path.join(root, 'frontend/src/components/visual/GlassScene.jsx'), 'utf8');
+  const glass = await fs.readFile(path.join(root, 'public/glass.css'), 'utf8');
+  const effects = await fs.readFile(path.join(root, 'public/glass-fx.js'), 'utf8');
+  assert.match(scene, /aria-hidden="true"/);
+  assert.match(scene, /spatial-layer/);
+  assert.match(scene, /spatial-sphere/);
+  assert.match(scene, /spatial-ring/);
+  assert.match(scene, /spatial-crystal/);
+  assert.match(scene, /spatial-particle/);
+  assert.match(glass, /\.glass-scene\{[\s\S]*z-index:0/);
+  assert.match(glass, /--spatial-parallax-x/);
+  assert.match(glass, /html\[data-theme="dark"\] \.spatial-sphere/);
+  assert.match(glass, /prefers-reduced-motion:reduce/);
+  assert.match(glass, /prefers-reduced-transparency:reduce/);
+  assert.match(effects, /--spatial-parallax-x/);
+  assert.match(effects, /\.app-sidebar/);
+  assert.match(effects, /fx-pressed/);
+});

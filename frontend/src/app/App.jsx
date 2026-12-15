@@ -4,6 +4,7 @@ import { GlassScene } from '../components/visual/GlassScene.jsx';
 import { ModalHost } from '../components/overlay/ModalHost.jsx';
 import { ToastRegion } from '../components/feedback/ToastRegion.jsx';
 import { LegacyWorkspace } from './LegacyWorkspace.jsx';
+import { AvatarBuilder } from '../modules/profile/AvatarBuilder.jsx';
 
 function loadScript(src, marker) {
   return new Promise((resolve, reject) => {
@@ -32,6 +33,7 @@ export function App() {
   const [session, setSession] = useState(null);
   const [checkingSession, setCheckingSession] = useState(true);
   const [runtimeError, setRuntimeError] = useState('');
+  const [avatarBuilderOpen, setAvatarBuilderOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -65,9 +67,16 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    const openAvatarBuilder = () => setAvatarBuilderOpen(true);
+    window.addEventListener('salaon:avatar-edit', openAvatarBuilder);
+    return () => window.removeEventListener('salaon:avatar-edit', openAvatarBuilder);
+  }, []);
+
+  useEffect(() => {
     const clearLegacyWorkspace = () => {
       document.getElementById('app')?.replaceChildren();
       setSession(null);
+      setAvatarBuilderOpen(false);
     };
     const handleLogout = clearLegacyWorkspace;
     const handleExpired = clearLegacyWorkspace;
@@ -97,6 +106,15 @@ export function App() {
         )}
       </main>
       <ModalHost />
+      {avatarBuilderOpen && session?.user ? (
+        <AvatarBuilder
+          user={session.user}
+          onClose={() => setAvatarBuilderOpen(false)}
+          onSave={(avatar) => window.dispatchEvent(new CustomEvent('salaon:avatar-updated', {
+            detail: { userId: session.user.id, avatar },
+          }))}
+        />
+      ) : null}
     </>
   );
 }

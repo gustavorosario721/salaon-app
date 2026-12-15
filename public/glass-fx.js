@@ -6,31 +6,59 @@
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
 
-  // Refração real do vidro só onde o navegador aceita url() em backdrop-filter (Chromium).
-  try {
-    if (window.chrome && window.CSS && CSS.supports('backdrop-filter', 'url(#a)')) doc.classList.add('fx-refract');
-  } catch (_) {}
-
-  var SURFACE = '.glass-card,.panel,.stat-card,.dashboard-kpi,.pulse-panel,.radar-panel,.agenda-live-panel,.staff-board-section,.client-next-panel,.client-history-panel,.dashboard-nudge,.local-demo-access,.live-appointment,.staff-appointment,.client-appointment-card,.demo-profile,.result-hero,.client-hero,.topbar,.modal';
-  var TILT = '.dashboard-kpi,.stat-card,.demo-profile,.client-appointment-card';
-  var RIPPLE = '.button,.nav-link,.demo-profile,.notification-button,.profile-trigger';
+  var SURFACE = '.glass-card,.panel,.stat-card,.dashboard-kpi,.pulse-panel,.radar-panel,.agenda-live-panel,.staff-board-section,.client-next-panel,.client-history-panel,.client-booking-panel,.client-wallet-panel,.client-social-panel,.dashboard-nudge,.local-demo-access,.live-appointment,.staff-appointment,.client-appointment-card,.wallet-card-row,.demo-profile,.result-hero,.client-hero,.topbar,.app-sidebar,.modal';
+  var TILT = '.dashboard-kpi,.stat-card,.demo-profile,.client-appointment-card,.wallet-card-row';
+  var RIPPLE = '.button,.nav-link,.demo-profile,.wallet-card-row,.notification-button,.profile-trigger,.theme-choice,.menu-toggle,.logout-button';
   var REVEAL = '.page-head,.dash-welcome,.dashboard-nudge,.result-hero,.client-hero,.dashboard-kpi,.stat-card,.panel,.pulse-panel,.radar-panel,.agenda-live-panel,.staff-board-section,.client-next-panel,.client-history-panel,.table-wrap,.agenda-month-grid,.local-demo-access,.login-art,.login-panel';
 
-  /* ---------- Luz que acompanha o cursor ---------- */
+  /* ---------- Luz global, parallax e reflexos locais ---------- */
   var cursorLight = document.querySelector('.cursor-light');
-  var tx = 0.5, ty = 0.3, cx = 0.5, cy = 0.3, raf = 0, activeSurface = null;
+  var tx = 0.5, ty = 0.5, cx = 0.5, cy = 0.5;
+  var raf = 0, activeSurface = null, latestEvent = null;
+  var pressedHost = null;
+
+  function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
 
   function frame() {
     raf = 0;
     cx += (tx - cx) * 0.14;
     cy += (ty - cy) * 0.14;
-    doc.style.setProperty('--gx', ((cx - 0.5) * 2).toFixed(3));
-    doc.style.setProperty('--gy', ((cy - 0.5) * 2).toFixed(3));
-    // A luz vem do cursor: o aro especular gira levemente em direção a ele.
-    doc.style.setProperty('--rim-from', (((cx - 0.5) * 70) + ((cy - 0.5) * 30)).toFixed(1) + 'deg');
-    if (cursorLight) cursorLight.style.transform = 'translate3d(' + (cx * innerWidth).toFixed(1) + 'px,' + (cy * innerHeight).toFixed(1) + 'px,0)';
-    if (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) raf = requestAnimationFrame(frame);
+
+    var px = (cx - 0.5) * 2;
+    var py = (cy - 0.5) * 2;
+    doc.style.setProperty('--spatial-parallax-x', (px * 1.35).toFixed(3) + 'deg');
+    doc.style.setProperty('--spatial-parallax-y', (py * -1.15).toFixed(3) + 'deg');
+    doc.style.setProperty('--rim-from', (((px * 35) + (py * 15))).toFixed(1) + 'deg');
+
+    if (cursorLight) {
+      cursorLight.style.transform = 'translate3d(' + (cx * window.innerWidth).toFixed(1) + 'px,' + (cy * window.innerHeight).toFixed(1) + 'px,0)';
+    }
+
+    if (latestEvent) {
+      var e = latestEvent;
+      latestEvent = null;
+      var target = e.target && e.target.closest ? e.target.closest(SURFACE) : null;
+      if (activeSurface && activeSurface !== target) resetTilt(activeSurface);
+      activeSurface = target;
+      if (target) {
+        var r = target.getBoundingClientRect();
+        var x = clamp(e.clientX - r.left, 0, r.width);
+        var y = clamp(e.clientY - r.top, 0, r.height);
+        target.style.setProperty('--mx', x.toFixed(0) + 'px');
+        target.style.setProperty('--my', y.toFixed(0) + 'px');
+        if (target.matches(TILT) && r.width > 0 && r.height > 0) {
+          var max = r.width > 260 ? 2.6 : 4.2;
+          target.style.setProperty('--ry', (((x / r.width) - 0.5) * max * 2).toFixed(2) + 'deg');
+          target.style.setProperty('--rx', ((0.5 - (y / r.height)) * max * 2).toFixed(2) + 'deg');
+        }
+      }
+    }
+
+    if (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001 || latestEvent) {
+      raf = requestAnimationFrame(frame);
+    }
   }
+
   function schedule() { if (!raf) raf = requestAnimationFrame(frame); }
 
   function resetTilt(el) {
@@ -42,37 +70,41 @@
   function onMove(e) {
     if (e.pointerType === 'touch' || reduceMotion.matches) return;
     doc.classList.add('fx-pointer');
-    tx = e.clientX / innerWidth;
-    ty = e.clientY / innerHeight;
+    tx = clamp(e.clientX / Math.max(1, window.innerWidth), 0, 1);
+    ty = clamp(e.clientY / Math.max(1, window.innerHeight), 0, 1);
+    latestEvent = e;
     schedule();
-    var target = e.target && e.target.closest ? e.target.closest(SURFACE) : null;
-    if (activeSurface && activeSurface !== target) resetTilt(activeSurface);
-    activeSurface = target;
-    if (!target) return;
-    var r = target.getBoundingClientRect();
-    var x = e.clientX - r.left, y = e.clientY - r.top;
-    target.style.setProperty('--mx', x.toFixed(0) + 'px');
-    target.style.setProperty('--my', y.toFixed(0) + 'px');
-    var tiltEl = target.matches(TILT) ? target : null;
-    if (tiltEl) {
-      var max = r.width > 260 ? 3 : 5;
-      tiltEl.style.setProperty('--ry', (((x / r.width) - 0.5) * max * 2).toFixed(2) + 'deg');
-      tiltEl.style.setProperty('--rx', ((0.5 - (y / r.height)) * max * 2).toFixed(2) + 'deg');
-    }
   }
+
+  function onPointerLeave() {
+    tx = 0.5;
+    ty = 0.5;
+    latestEvent = null;
+    resetTilt(activeSurface);
+    activeSurface = null;
+    doc.classList.remove('fx-pointer');
+    schedule();
+  }
+
   if (finePointer.matches) {
     document.addEventListener('pointermove', onMove, { passive: true });
-    doc.addEventListener('pointerleave', function () { resetTilt(activeSurface); activeSurface = null; doc.classList.remove('fx-pointer'); });
+    doc.addEventListener('pointerleave', onPointerLeave, { passive: true });
     document.addEventListener('pointerout', function (e) {
-      if (activeSurface && (!e.relatedTarget || !activeSurface.contains(e.relatedTarget))) { resetTilt(activeSurface); }
+      if (activeSurface && (!e.relatedTarget || !activeSurface.contains(e.relatedTarget))) resetTilt(activeSurface);
     }, { passive: true });
   }
 
-  /* ---------- Ondulação líquida nos botões ---------- */
+  /* ---------- Ripple e compressão curta no toque/clique ---------- */
   document.addEventListener('pointerdown', function (e) {
-    if (reduceMotion.matches || !e.target || !e.target.closest) return;
+    if (!e.target || !e.target.closest) return;
     var host = e.target.closest(RIPPLE);
     if (!host || host.disabled) return;
+
+    if (pressedHost && pressedHost !== host) pressedHost.classList.remove('fx-pressed');
+    pressedHost = host;
+    if (!reduceMotion.matches) host.classList.add('fx-pressed');
+
+    if (reduceMotion.matches || (e.pointerType === 'touch' && !host.matches('.nav-link,.button'))) return;
     var r = host.getBoundingClientRect();
     var dot = document.createElement('span');
     dot.className = 'fx-ripple';
@@ -80,8 +112,17 @@
     dot.style.top = (e.clientY - r.top) + 'px';
     if (getComputedStyle(host).overflow === 'visible') host.style.overflow = 'hidden';
     host.appendChild(dot);
-    dot.addEventListener('animationend', function () { dot.remove(); });
+    dot.addEventListener('animationend', function () { dot.remove(); }, { once: true });
   }, { passive: true });
+
+  function releasePress() {
+    if (!pressedHost) return;
+    pressedHost.classList.remove('fx-pressed');
+    pressedHost = null;
+  }
+  document.addEventListener('pointerup', releasePress, { passive: true });
+  document.addEventListener('pointercancel', releasePress, { passive: true });
+  window.addEventListener('blur', releasePress);
 
   /* ---------- Barra superior reage à rolagem ---------- */
   var scrollTick = false;
@@ -141,5 +182,5 @@
     });
     mo.observe(app, { childList: true, subtree: true });
   }
-  window.addEventListener('load', function () { onScroll(); });
+  window.addEventListener('load', onScroll, { once: true });
 })();
