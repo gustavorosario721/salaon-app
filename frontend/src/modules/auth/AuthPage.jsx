@@ -35,8 +35,8 @@ export function AuthPage({ onAuthenticated }) {
   return (
     <section className="login-shell glass-card">
       <div className="login-art">
-        <span className="brand-symbol-frame">
-          <img src="/assets/salaon-symbol.jpg" alt="Logo SalaON" />
+        <span className="brand-logo-hero">
+          <img src="/assets/logo_salaon.png" alt="SalaON" />
         </span>
         <p className="eyebrow">Cuidado com o negócio</p>
         <h1>Seu salão em sintonia.</h1>
@@ -47,8 +47,7 @@ export function AuthPage({ onAuthenticated }) {
       </div>
       <div className="login-panel">
         <div className="mobile-brand">
-          <span className="brand-symbol-frame small"><img src="/assets/salaon-symbol.jpg" alt="" /></span>
-          <span className="brand-name brand-wordmark-text" aria-label="SalaON">Sala<span>ON</span></span>
+          <span className="brand-logo-mobile"><img src="/assets/logo_salaon.png" alt="SalaON" /></span>
         </div>
         <p className="eyebrow">Bem-vinda ao SalaON</p>
         <h2>Entrar na sua conta</h2>

@@ -1669,3 +1669,69 @@ html[data-theme="dark"] .toast{border-color:rgba(236,219,249,.2);background:rgba
   html[data-theme="dark"] .topbar,html[data-theme="dark"] .glass-card,html[data-theme="dark"] .panel,html[data-theme="dark"] .stat-card,html[data-theme="dark"] .dashboard-kpi,html[data-theme="dark"] .pulse-panel,html[data-theme="dark"] .radar-panel,html[data-theme="dark"] .agenda-live-panel,html[data-theme="dark"] .staff-board-section{background:rgba(38,26,50,.9)}
 }
 @media(prefers-reduced-motion:reduce){body::before{animation:none!important}}
+
+
+/* SalaON full logo artwork */
+.brand-logo-frame,
+.brand-logo-hero,
+.brand-logo-mobile {
+  display: block;
+  flex: none;
+  overflow: hidden;
+  background: #170b23;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(28,12,38,.22);
+}
+.brand-logo-frame {
+  width: 170px;
+  height: 59px;
+}
+.brand-logo-frame img,
+.brand-logo-hero img,
+.brand-logo-mobile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+}
+.brand-lockup .brand-nav-logo {
+  width: 170px;
+  height: 59px;
+  border-radius: 11px;
+}
+.brand-logo-hero {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 390px);
+  aspect-ratio: 2.9 / 1;
+  margin: 0 0 24px;
+  border-radius: 16px;
+}
+.brand-logo-mobile {
+  width: 152px;
+  height: 53px;
+  border-radius: 10px;
+}
+@media (max-width: 760px) {
+  .brand-lockup { gap: 0; min-width: 0; }
+  .brand-lockup .brand-nav-logo {
+    width: 142px;
+    height: 49px;
+  }
+  .brand-logo-hero {
+    width: min(100%, 330px);
+    margin-bottom: 20px;
+  }
+  .brand-logo-mobile {
+    width: 145px;
+    height: 50px;
+  }
+}
+@media (max-width: 420px) {
+  .brand-lockup .brand-nav-logo {
+    width: 128px;
+    height: 44px;
+  }
+}
