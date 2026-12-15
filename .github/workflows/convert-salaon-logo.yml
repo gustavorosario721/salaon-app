@@ -72,50 +72,34 @@ jobs:
 
           header = Path("frontend/src/modules/shell/AppHeader.jsx")
           content = header.read_text(encoding="utf-8")
-          old_header = '''          <span className="brand-symbol-frame brand-nav-symbol" aria-hidden="true">
-                      <img src="/assets/salaon-symbol.jpg" alt="" />
-                    </span>
-                    <span className="brand-name" aria-label="SalaON">Sala<span>ON</span></span>'''
-          new_header = '''          <span className="brand-logo-frame brand-nav-logo">
-                      <img src="/assets/logo_salaon.png" alt="SalaON" />
-                    </span>'''
-          if old_header not in content:
-              raise SystemExit("Could not locate React header logo markup")
-          header.write_text(content.replace(old_header, new_header, 1), encoding="utf-8")
+          if content.count('className="brand-symbol-frame brand-nav-symbol"') != 1:
+              raise SystemExit("Unexpected AppHeader logo markup")
+          content = content.replace('className="brand-symbol-frame brand-nav-symbol" aria-hidden="true"', 'className="brand-logo-frame brand-nav-logo"')
+          content = content.replace('src="/assets/salaon-symbol.jpg"', 'src="/assets/logo_salaon.png"')
+          content = content.replace('alt=""', 'alt="SalaON"', 1)
+          content = "\n".join(line for line in content.split("\n") if 'className="brand-name"' not in line)
+          header.write_text(content, encoding="utf-8")
 
           auth = Path("frontend/src/modules/auth/AuthPage.jsx")
           content = auth.read_text(encoding="utf-8")
-          old_hero = '''        <span className="brand-symbol-frame">
-                  <img src="/assets/salaon-symbol.jpg" alt="Logo SalaON" />
-                </span>'''
-          new_hero = '''        <span className="brand-logo-hero">
-                  <img src="/assets/logo_salaon.png" alt="SalaON" />
-                </span>'''
-          if old_hero not in content:
-              raise SystemExit("Could not locate React login hero logo")
-          content = content.replace(old_hero, new_hero, 1)
-
-          old_mobile = '''          <span className="brand-symbol-frame small"><img src="/assets/salaon-symbol.jpg" alt="" /></span>
-                  <span className="brand-name brand-wordmark-text" aria-label="SalaON">Sala<span>ON</span></span>'''
-          new_mobile = '''          <span className="brand-logo-mobile"><img src="/assets/logo_salaon.png" alt="SalaON" /></span>'''
-          if old_mobile not in content:
-              raise SystemExit("Could not locate React mobile login logo")
-          content = content.replace(old_mobile, new_mobile, 1)
+          if content.count('className="brand-symbol-frame"') != 1 or content.count('className="brand-symbol-frame small"') != 1:
+              raise SystemExit("Unexpected AuthPage logo markup")
+          content = content.replace('className="brand-symbol-frame small"', 'className="brand-logo-mobile"')
+          content = content.replace('className="brand-symbol-frame"', 'className="brand-logo-hero"')
+          content = content.replace('src="/assets/salaon-symbol.jpg"', 'src="/assets/logo_salaon.png"')
+          content = content.replace('alt="Logo SalaON"', 'alt="SalaON"')
+          content = content.replace('alt=""', 'alt="SalaON"')
+          content = "\n".join(line for line in content.split("\n") if 'className="brand-name brand-wordmark-text"' not in line)
           auth.write_text(content, encoding="utf-8")
 
           legacy = Path("public/app.js")
           content = legacy.read_text(encoding="utf-8")
-          replacements = [
-              ('<span class="brand-symbol-frame"><img src="/assets/salaon-symbol.jpg" alt="Logo SalaON"></span>',
-               '<span class="brand-logo-hero"><img src="/assets/logo_salaon.png" alt="SalaON"></span>', 2),
-              ('<span class="brand-symbol-frame small"><img src="/assets/salaon-symbol.jpg" alt=""></span><span class="brand-name brand-wordmark-text" aria-label="SalaON">Sala<span>ON</span></span>',
-               '<span class="brand-logo-mobile"><img src="/assets/logo_salaon.png" alt="SalaON"></span>', 2),
-          ]
-          for old, new, expected in replacements:
-              count = content.count(old)
-              if count != expected:
-                  raise SystemExit(f"Legacy logo markup mismatch: expected {expected}, found {count}")
-              content = content.replace(old, new)
+          if content.count('src="/assets/salaon-symbol.jpg"') != 4:
+              raise SystemExit("Unexpected legacy logo reference count")
+          content = content.replace('class="brand-symbol-frame small"', 'class="brand-logo-mobile"')
+          content = content.replace('class="brand-symbol-frame"', 'class="brand-logo-hero"')
+          content = content.replace('src="/assets/salaon-symbol.jpg"', 'src="/assets/logo_salaon.png"')
+          content = content.replace('<span class="brand-name brand-wordmark-text" aria-label="SalaON">Sala<span>ON</span></span>', '')
           legacy.write_text(content, encoding="utf-8")
 
           styles = Path("public/styles.css")
